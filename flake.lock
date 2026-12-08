@@ -493,11 +493,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1793586491,
-        "narHash": "sha256-rUbUu9LRUwomyr+ZKWwSbpIUK0vZeZ81M8Y8ZdhAZhw=",
+        "lastModified": 1796708633,
+        "narHash": "sha256-rTgG5sgjYgDt2a2c4AAZawBBoQ3qRkMXgkSe1FSp2zg=",
         "owner": "baleen37",
         "repo": "worktree",
-        "rev": "dd790c8890b0fbf12547f59d4cf7573a1a5af0c8",
+        "rev": "9463376689f4d734367b324103d44818ae3f0a2a",
         "type": "github"
       },
       "original": {
