@@ -9,8 +9,8 @@ let
 
   # Always-on hub outside Nix. Devices that are not Nix hosts (iPhone, Windows)
   # pair with it from its own web UI and reach the Macs through it, so they are
-  # not listed here. Debian hosts read the same file in machines/debian/apply.py.
-  inherit (lib.importJSON ../../../machines/syncthing.json) hub wiki;
+  # not listed here. Debian hosts read the same file in hosts/debian/apply.py.
+  inherit (lib.importJSON ../../../hosts/syncthing.json) hub wiki;
 
   # Includes this host's own ID: Syncthing treats it as the local device.
   devices = hub // cfg.peers;

@@ -44,6 +44,6 @@ pkgs.runCommand "remote-access-integration"
   }
   ''
     export PYTHONDONTWRITEBYTECODE=1
-    python3 ${./remote-access.py} ${../../scripts/lib/remote_access.py} ${../../machines/remote-access.json} ${../../users/shared/programs/tailscale-remote.py}
+    python3 ${./remote-access.py} ${../../scripts/lib/remote_access.py} ${../../hosts/remote-access.json} ${../../modules/home/programs/tailscale-remote.py}
     touch "$out"
   ''

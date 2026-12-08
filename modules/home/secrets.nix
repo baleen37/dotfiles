@@ -17,7 +17,7 @@ let
       exec ${pkgs.python3}/bin/python3 ${../../scripts/lib/identity.py} "$@"
     '';
   };
-  remotePolicy = builtins.fromJSON (builtins.readFile ../../machines/remote-access.json);
+  remotePolicy = builtins.fromJSON (builtins.readFile ../../hosts/remote-access.json);
   enabled = config.sops.secrets != { };
   encryptedFiles = lib.unique (
     map (s: {

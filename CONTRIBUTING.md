@@ -171,15 +171,15 @@ print_error() {
 #### Adding New Packages
 
 1. **Determine the appropriate location:**
-   - `users/shared/packages/<category>.nix`: shared package categories
-   - `users/shared/programs/<tool>.nix`: tool-specific Home Manager configuration
-   - `machines/darwin/<host>.nix`: host-specific Homebrew packages and casks
-   - `users/shared/darwin/system/homebrew.nix`: shared Homebrew implementation
+   - `modules/home/packages/<category>.nix`: shared package categories
+   - `modules/home/programs/<tool>.nix`: tool-specific Home Manager configuration
+   - `hosts/darwin/<host>.nix`: host-specific Homebrew packages and casks
+   - `modules/darwin/system/homebrew.nix`: shared Homebrew implementation
 
 2. **Follow the existing pattern:**
 
    ```nix
-   # users/shared/packages/dev.nix
+   # modules/home/packages/dev.nix
    { pkgs }:
 
    with pkgs; [
@@ -195,7 +195,7 @@ print_error() {
 1. **Create the module file:**
 
    ```nix
-   # users/shared/programs/my-new-module.nix
+   # modules/home/programs/my-new-module.nix
    { config, pkgs, lib, ... }:
 
    {
@@ -210,7 +210,7 @@ print_error() {
 2. **Import in appropriate locations:**
 
    ```nix
-   # In users/shared/home-manager.nix or the appropriate parent module
+   # In modules/home/default.nix or the appropriate parent module
    imports = [
      ./modules/shared/my-new-module.nix
    ];
@@ -249,7 +249,7 @@ tests/
 
 let
   helpers = import ../lib/test-helpers.nix { inherit pkgs lib; };
-  subject = import ../../users/shared/programs/my-feature.nix {
+  subject = import ../../modules/home/programs/my-feature.nix {
     inherit pkgs lib;
     config.modules.programs.my-feature.enable = true;
   };

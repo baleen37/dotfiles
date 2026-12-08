@@ -13,7 +13,7 @@
 let
   helpers = import ../lib/test-helpers.nix { inherit pkgs lib; };
 
-  hmConfig = import ../../users/shared/home-manager.nix {
+  hmConfig = import ../../modules/home/default.nix {
     inherit pkgs lib inputs;
     config = { };
     currentSystemUser = "baleen";

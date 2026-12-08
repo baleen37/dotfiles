@@ -12,7 +12,7 @@ let
     system = "aarch64-darwin";
     user = "probe";
     darwin = true;
-    machineModules = [ ../../machines/darwin/common.nix ];
+    machineModules = [ ../../hosts/darwin/common.nix ];
   };
   requirements = modules: (minimal.extendModules { inherit modules; }).config.dotfiles.setup;
   empty = requirements [ ];

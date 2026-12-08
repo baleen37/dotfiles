@@ -4,7 +4,7 @@
 
 ## 전제 조건
 
-1. FocusTracker.spoon이 `users/shared/.config/hammerspoon/Spoons/FocusTracker.spoon/`에 설치되어 있어야 합니다
+1. FocusTracker.spoon이 `modules/home/.config/hammerspoon/Spoons/FocusTracker.spoon/`에 설치되어 있어야 합니다
 2. Hammerspoon 설정을 다시 로드해야 합니다 (`hs.reload()`)
 
 ## 테스트 환경 설정

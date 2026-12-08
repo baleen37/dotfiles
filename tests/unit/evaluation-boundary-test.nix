@@ -13,12 +13,12 @@ let
     lib.concatMap (dir: lib.filter (lib.hasSuffix ".nix") (lib.filesystem.listFilesRecursive dir))
       [
         ../../flake-modules
+        ../../hosts
         ../../lib
-        ../../machines
+        ../../modules
         ../../overlays
         ../../pkgs
         ../../tests
-        ../../users
       ];
   # Split so this file does not match itself.
   channelLookup = "<" + "nixpkgs";

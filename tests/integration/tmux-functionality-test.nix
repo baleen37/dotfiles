@@ -1,6 +1,6 @@
 # tests/integration/tmux-functionality-test.nix
 #
-# Loads the tmux.conf that Home Manager generates from users/shared/programs/tmux.nix
+# Loads the tmux.conf that Home Manager generates from modules/home/programs/tmux.nix
 # into a live, isolated tmux server and asserts what the server reports
 # (show-options, list-keys, display-message) rather than the text of the config.
 # A line tmux rejects fails the test, and a setting is only seen if tmux applies it.
@@ -20,7 +20,7 @@ let
     extraSpecialArgs = { inherit inputs; };
     modules = [
       inputs.direnv-instant.homeModules.direnv-instant
-      ../../users/shared/programs/tmux.nix
+      ../../modules/home/programs/tmux.nix
       {
         modules.programs.tmux.enable = true;
         programs.direnv-instant.enable = true;
@@ -38,7 +38,7 @@ let
   tmuxPackage = hm.programs.tmux.package;
   tmuxConf = hm.xdg.configFile."tmux/tmux.conf".source;
 
-  agentStatusSummarySource = ../../users/shared/programs/tmux-agent-status-summary.sh;
+  agentStatusSummarySource = ../../modules/home/programs/tmux-agent-status-summary.sh;
   fakeAgentStatusTmux = pkgs.writeShellScriptBin "tmux" ''
     if [ "$1" = "list-panes" ]; then
       printf '%s\n' running ready running needs_input error unknown ""

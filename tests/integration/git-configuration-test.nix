@@ -1,6 +1,6 @@
 # tests/integration/git-configuration-test.nix
 #
-# Covers users/shared/programs/git.nix.
+# Covers modules/home/programs/git.nix.
 #
 # The single invariant worth the most here is that the identity written into
 # every commit comes from lib/user-info.nix rather than being hardcoded — that is
@@ -19,7 +19,7 @@ let
   userInfo = import ../../lib/user-info.nix;
 
   # (lib.mkIf true {...}).content unwraps the module's conditional body.
-  gitModule = import ../../users/shared/programs/git.nix {
+  gitModule = import ../../modules/home/programs/git.nix {
     inherit pkgs lib;
     config = {
       modules.programs.git.enable = true;

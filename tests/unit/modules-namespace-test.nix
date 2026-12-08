@@ -46,7 +46,7 @@ let
       name: modulePath:
       lib.nameValuePair "${category}-${name}-has-enable" (
         helpers.assertTest "modules.${category}.${name}.enable" (declaresEnable category name modulePath)
-          "users/shared/${category}/${name} must declare options.modules.${category}.${name}.enable; helper files belong inside the module's own directory"
+          "modules/home/${category}/${name} must declare options.modules.${category}.${name}.enable; helper files belong inside the module's own directory"
       )
     ) homeModules.${category};
 in

@@ -1,4 +1,4 @@
-# users/shared/hammerspoon.nix
+# modules/home/hammerspoon.nix
 # Hammerspoon configuration
 
 {

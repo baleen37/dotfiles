@@ -8,10 +8,10 @@ tests require Linux with KVM.
 ## Highlights
 
 - **Host platforms**: macOS `aarch64-darwin`, standalone Linux Home Manager `x86_64-linux`, and native Debian; shared checks and tools also support `aarch64-linux`
-- **Windows**: native apps from `winget configure` — see [machines/windows/README.md](machines/windows/README.md)
+- **Windows**: native apps from `winget configure` — see [hosts/windows/README.md](hosts/windows/README.md)
 - **Native remote access**: bootstrap prepares APT packages on Debian; `./switch.sh` applies Nix/Homebrew on macOS and shared sops-backed policy — see [docs/remote-access.md](docs/remote-access.md)
 - **Typed host declarations**: every machine is one entry in `flake-modules/hosts.nix`
-- **One user configuration**: `users/shared/` is shared by every host and Home Manager profile
+- **One user configuration**: `modules/home/` is shared by every host and Home Manager profile
 - **Assertions as derivations**: unit, integration, and NixOS VM tests all run through `nix flake check`
 - **Claude Code setup**: `CLAUDE.md`, settings, and statusline deployed to `~/.claude`
 
@@ -126,7 +126,7 @@ standalone Home Manager output; it does not change a host's system user.
 On Linux outside NixOS, standalone mode is selected automatically.
 Without `HM_USER`, it selects the unique profile matching the login
 user and platform. An explicit profile for a different platform is rejected.
-For Windows installation, follow [the platform guide](machines/windows/README.md).
+For Windows installation, follow [the platform guide](hosts/windows/README.md).
 
 ### Nix Cache Behavior
 
@@ -211,11 +211,11 @@ by these scripts.
 
 ## Architecture
 
-System composition follows [mitchellh/nixos-config](https://github.com/mitchellh/nixos-config): a machine module, a user OS module, and a Home Manager module. Flake-parts continues to assemble the outputs, and the package/overlay layout retains [Misterio77’s standard template](https://github.com/Misterio77/nix-starter-configs/tree/main/standard):
+The layout separates host files (`hosts/`) from reusable modules split by class (`modules/{home,darwin,nixos}/`), the shape most popular Nix configurations use (ADR 0007). Flake-parts continues to assemble the outputs, and the package/overlay layout retains [Misterio77’s standard template](https://github.com/Misterio77/nix-starter-configs/tree/main/standard):
 
 - Define custom packages in `pkgs/` and named overlays in `overlays/`.
 - Assemble flake outputs in `flake-modules/`; keep shared configuration logic in `lib/`.
-- Select host-specific features in `machines/` and keep shared user configuration in `users/shared/`.
+- Select host-specific features in `hosts/` and keep shared user configuration in `modules/home/`.
 - Add public `modules/nixos/` or `modules/home-manager/` outputs only when another repository needs reusable modules. Do not add empty directories or move files solely to match the template.
 
 ### Directory Structure
@@ -234,12 +234,12 @@ dotfiles/
 │   └── formatter.nix    # treefmt (nixfmt, statix, deadnix, shfmt, prettier)
 ├── lib/
 │   ├── mksystem.nix     # System factory (Darwin or NixOS + Home Manager)
-│   ├── home-modules.nix # Auto-discovers users/shared/{programs,packages}
+│   ├── home-modules.nix # Auto-discovers modules/home/{programs,packages}
 │   ├── cache-config.nix
 │   └── user-info.nix    # Single source of truth for name and email
 ├── overlays/default.nix # Named additions, modifications, and worktree overlays
 ├── pkgs/default.nix     # Custom package definitions
-├── machines/
+├── hosts/
 │   ├── darwin/
 │   │   ├── common.nix         # Minimal shared system and 1Password downgrade guard
 │   │   ├── macbook-pro.nix    # Per-host apps and user features
@@ -247,16 +247,17 @@ dotfiles/
 │   │   └── kakaostyle-jito.nix
 │   ├── debian/            # Native Debian preparation and service application
 │   └── windows/           # winget configuration for the Windows side (not Nix)
-├── users/shared/
-│   ├── home-manager.nix   # Home Manager entry point
-│   ├── darwin.nix         # macOS system policy (Determinate Nix and caches)
-│   ├── nixos.nix          # NixOS system policy (Nix, GC, login shell)
-│   ├── development.nix    # Explicit shared development-tool selection
+├── modules/
+│   ├── home/              # Home Manager modules
+│   │   ├── default.nix    # Home Manager entry point
+│   │   ├── development.nix # Explicit shared development-tool selection
+│   │   ├── darwin/        # macOS Home Manager input and LaunchServices settings
+│   │   ├── programs/      # One file (or directory) per tool; .config/ holds raw config files
+│   │   └── packages/      # Categorized package lists (core, dev, cloud, ai, ...)
 │   ├── darwin/
-│   │   ├── system/       # Optional macOS preferences, Homebrew and activation
-│   │   └── home/         # macOS Home Manager input and LaunchServices settings
-│   ├── programs/          # One file (or directory) per tool; .config/ holds raw config files
-│   └── packages/          # Categorized package lists (core, dev, cloud, ai, ...)
+│   │   ├── default.nix    # macOS system policy (Determinate Nix and caches)
+│   │   └── system/        # Optional macOS preferences, Homebrew and activation
+│   └── nixos/default.nix  # NixOS system policy (Nix, GC, login shell)
 └── tests/               # unit/, integration/, containers/, lib/
 ```
 
@@ -277,26 +278,26 @@ outside the repository and never track it.
    (`darwin` or `nixos`), system `user`, `machineModules`, and optional
    `homeModules` overrides.
 2. `flake-modules/systems.nix` passes each entry to `lib/mksystem.nix`.
-3. `lib/mksystem.nix` combines machine modules, `users/shared/darwin.nix` or
-   `users/shared/nixos.nix`, and Home Manager with `users/shared/home-manager.nix`.
-4. `lib/home-modules.nix` imports every module under `users/shared/programs/`
-   and `users/shared/packages/`. Optional features default to off. Machine files select
+3. `lib/mksystem.nix` combines machine modules, `modules/darwin/default.nix` or
+   `modules/nixos/default.nix`, and Home Manager with `modules/home/default.nix`.
+4. `lib/home-modules.nix` imports every module under `modules/home/programs/`
+   and `modules/home/packages/`. Optional features default to off. Machine files select
    `modules.<category>.<name>.enable` under `home-manager.users.${currentSystemUser}`.
    New hosts receive Zsh, Git, the SSH client and age.
 
-Development hosts explicitly import `users/shared/development.nix` into their
+Development hosts explicitly import `modules/home/development.nix` into their
 Home Manager configuration. Standalone Home Manager profiles use the same
 selection; machine-specific apps and extra features stay in machine files.
 
 ## Customization
 
 **Add a package**: add it to the matching category file in
-`users/shared/packages/` (for example `dev.nix`), or configure the tool in
-`users/shared/programs/<name>.nix`. New files there are imported automatically;
-do not edit `home-manager.nix`.
+`modules/home/packages/` (for example `dev.nix`), or configure the tool in
+`modules/home/programs/<name>.nix`. New files there are imported automatically;
+do not edit `modules/home/default.nix`.
 
 **Add a macOS app**: edit `homebrew.casks` or `homebrew.masApps` in
-`machines/darwin/<host>.nix`. Shared implementations stay in `users/shared/`.
+`hosts/darwin/<host>.nix`. Shared implementations stay in `modules/home/`.
 
 **Disable a module on one host**: edit its machine file, for example
 `home-manager.users.${currentSystemUser}.modules.programs.hammerspoon.enable = false;`.
@@ -312,11 +313,11 @@ newmachine = {
   system = "aarch64-darwin";
   class = "darwin";
   user = "newusername";
-  machineModules = [ ../machines/darwin/newmachine.nix ];
+  machineModules = [ ../hosts/darwin/newmachine.nix ];
 };
 ```
 
-Create `machines/darwin/newmachine.nix` with the minimal system import:
+Create `hosts/darwin/newmachine.nix` with the minimal system import:
 
 ```nix
 { ... }:
@@ -325,7 +326,7 @@ Create `machines/darwin/newmachine.nix` with the minimal system import:
 }
 ```
 
-Import `../../users/shared/darwin/system` to select the shared macOS preferences,
+Import `../../modules/darwin/system` to select the shared macOS preferences,
 power daemon and cleanup scripts, then declare apps and user features in this
 machine file. Bootstrap registers only the minimal `common.nix` import and
 prepares a valid age identity before reporting readiness.
@@ -370,8 +371,8 @@ bl gc                     # Confirm and clean regenerable development data
 
 ## Claude Code Integration
 
-`users/shared/programs/claude-code.nix` deploys the files in
-`users/shared/programs/.config/claude/` (`CLAUDE.md`, `settings.json`,
+`modules/home/programs/claude-code.nix` deploys the files in
+`modules/home/programs/.config/claude/` (`CLAUDE.md`, `settings.json`,
 `statusline.sh`, and a worktree hook) to `~/.claude`. `CLAUDE.md` is refreshed
 on every switch; `settings.json` and other runtime-mutated files are copied only
 when absent, so local edits survive rebuilds.
@@ -382,7 +383,7 @@ this repository.
 
 ## Herdr
 
-Only the Herdr desktop app is used. `users/shared/programs/herdr.nix` installs the
+Only the Herdr desktop app is used. `modules/home/programs/herdr.nix` installs the
 [herdr-sim](https://github.com/baleen37/herdr-sim) build pinned in `flake.lock`
 on PATH, where the app's herdr-sim mods (Changes panel, PR icons) run it, and
 gates the `herdr-app` cask on macOS.
@@ -419,7 +420,7 @@ leave the VM tests to CI.
 
 ---
 
-_Nix flakes + flake-parts, with mitchellh-style system composition and a standard package/overlay layout._
+_Nix flakes + flake-parts, with a `hosts/` + `modules/<class>/` layout and a standard package/overlay layout._
 
 ### Staged Debian activation
 
@@ -429,7 +430,7 @@ after Home Manager succeeds. If a later stage fails, the error identifies what
 completed; there is no cross-backend transaction or automatic rollback. Fix the
 reported problem and rerun switch. `--build` reads no identity and changes no services.
 
-Mac development hosts import `machines/darwin/development.nix`; minimal hosts
+Mac development hosts import `hosts/darwin/development.nix`; minimal hosts
 continue to import `common.nix` alone. Managed GUI apps are derived from their
-feature flags in `users/shared/darwin/system/apps.nix`, rather than duplicating
+feature flags in `modules/darwin/system/apps.nix`, rather than duplicating
 app names in every host. Per-host sudo policies remain in each machine file.

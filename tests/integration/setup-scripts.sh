@@ -298,8 +298,8 @@ for script in bootstrap switch; do
 done
 # Debian must run both backends, while --build must activate neither.
 cp "$workspace/identity" "$HOME/.config/sops/age/keys.txt"
-mkdir -p machines/debian
-write_stub machines/debian/apply.sh << 'STUB'
+mkdir -p hosts/debian
+write_stub hosts/debian/apply.sh << 'STUB'
 set -euo pipefail
 printf '%s\n' "$*" >> "$TEST_STATE/debian.log"
 [ "${TEST_DEBIAN_FAIL:-}" != "$*" ] || exit 23

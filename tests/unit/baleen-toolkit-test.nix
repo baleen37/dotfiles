@@ -13,8 +13,8 @@
 
 let
   helpers = import ../lib/test-helpers.nix { inherit pkgs lib; };
-  scriptPath = ../../users/shared/programs/baleen-toolkit.sh;
-  modulePath = ../../users/shared/programs/baleen-toolkit.nix;
+  scriptPath = ../../modules/home/programs/baleen-toolkit.sh;
+  modulePath = ../../modules/home/programs/baleen-toolkit.nix;
   scriptExists = builtins.pathExists scriptPath;
   moduleExists = builtins.pathExists modulePath;
   script = if scriptExists then builtins.readFile scriptPath else "";

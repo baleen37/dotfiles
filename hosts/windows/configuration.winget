@@ -3,9 +3,9 @@
 # Windows side of the dotfiles: native apps. Nix does not run
 # on Windows, so this is the Windows counterpart of the Darwin machine app lists.
 #
-#   winget configure validate -f machines/windows/configuration.winget   # static check
-#   winget configure test -f machines/windows/configuration.winget       # diff against this machine
-#   winget configure -f machines/windows/configuration.winget            # apply (admin terminal)
+#   winget configure validate -f hosts/windows/configuration.winget   # static check
+#   winget configure test -f hosts/windows/configuration.winget       # diff against this machine
+#   winget configure -f hosts/windows/configuration.winget            # apply (admin terminal)
 #
 properties:
   configurationVersion: 0.2.0

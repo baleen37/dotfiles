@@ -143,5 +143,5 @@ secrets_check() {
 
 # Native execution reads code and declarations from this run's fixed source.
 debian_native() {
-  "$SOURCE_DIR/source/machines/debian/apply.sh" "$@"
+  "$SOURCE_DIR/source/hosts/debian/apply.sh" "$@"
 }

@@ -32,7 +32,7 @@ SSH로 접속한 대상에서 `cd ~/dotfiles && ./switch.sh`를 실행한다.
 
 APT로 RustDesk·Tailscale·sops·age를 설치한다. 필요한 버전이 이미 설치되어 있으면 해당
 `.deb`를 다시 다운로드하지 않으며, 높은 버전은 내리지 않는다. 버전·SHA-256·공통 접속
-정책은 `machines/remote-access.json`에 선언한다. Tailscale은 공식 서명된 stable APT
+정책은 `hosts/remote-access.json`에 선언한다. Tailscale은 공식 서명된 stable APT
 저장소를 사용한다. 서비스의 자동 시작·재시작은 설치 단계에서 억제한다. 신규 서비스는 비활성 상태로
 준비하고, 기존 서비스의 실행 상태와 시작 정책은 보존한다. 설치가 끝나면 bootstrap이
 `tailscaled`를 활성화하고 tailnet에 한 번 가입한다. switch는 RustDesk를 활성화하고 설정을
@@ -72,7 +72,7 @@ RustDesk의 설정용 사용자 `--server`가 준비된 데스크톱 세션이 �
 
 ## ~/wiki 동기화
 
-switch는 Syncthing으로 `~/wiki`를 허브(`machines/syncthing.json`)와만 공유하고, 마지막에
+switch는 Syncthing으로 `~/wiki`를 허브(`hosts/syncthing.json`)와만 공유하고, 마지막에
 이 기기의 ID를 출력한다. 그 ID를 허브의 기기 목록에 추가해야 동기화가 시작된다.
 이 기능 이전에 준비한 호스트는 switch 전에 `./bootstrap.sh`를 다시 실행해 `syncthing`을 설치한다.
 기존 `wiki` 폴더가 `~/wiki`가 아닌 경로를 가리키면 공유하지 않고 실패한다.
@@ -90,7 +90,7 @@ APT가 소유한다. 따라서 age·sops·Python의 사용자용/시스템용 �
 공존한다. 이번 리팩토링은 시스템 의존성을 Nix 사용자 프로필에 의존하도록 바꾸거나
 기존 APT 패키지를 제거하지 않는다.
 
-wiki 경로와 제외 규칙은 `machines/syncthing.json`을 Mac과 공유한다. Debian은
+wiki 경로와 제외 규칙은 `hosts/syncthing.json`을 Mac과 공유한다. Debian은
 기존 장치·폴더와 수동 `.stignore` 규칙을 삭제하지 않으며, 관리 블록의 제외 규칙을
 앞에 두어 `.git`·Obsidian 작업공간 파일이 수동 포함 규칙으로 다시 공유되지 않게 한다.
 관리 파일이 심볼릭 링크이거나 관리 블록이 잘못됐으면 덮어쓰지 않고 중단한다.

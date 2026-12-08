@@ -1,6 +1,6 @@
 # tests/integration/vim-test.nix
 # Vim configuration extraction tests
-# Tests that vim config is properly extracted from modules/ to users/shared/vim.nix
+# Tests that vim config is properly extracted from modules/ to modules/home/vim.nix
 {
   lib,
   pkgs,
@@ -14,7 +14,7 @@ let
   # Behavioral test: try to import and use vim config
   # Import vim module and extract config body via .content
   # (lib.mkIf true {...}).content unwraps the conditional when enable=true
-  vimConfigFile = ../../users/shared/programs/vim.nix;
+  vimConfigFile = ../../modules/home/programs/vim.nix;
   vimModuleResult = builtins.tryEval (
     import vimConfigFile {
       inherit pkgs lib;

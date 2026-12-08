@@ -33,7 +33,7 @@ in
     (helpers.assertTest "macs-use-shared-wiki-policy" (lib.all (
       name:
       let
-        declared = (lib.importJSON ../../machines/syncthing.json).wiki;
+        declared = (lib.importJSON ../../hosts/syncthing.json).wiki;
         actual = (syncthingOf name).settings.folders.wiki;
       in
       actual.path == declared.path && actual.ignorePatterns == declared.ignorePatterns

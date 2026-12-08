@@ -1,4 +1,4 @@
-# users/shared/claude-code.nix
+# modules/home/claude-code.nix
 # Claude Code configuration managed via Home Manager
 # Configuration files only - package managed in home-manager.nix
 #

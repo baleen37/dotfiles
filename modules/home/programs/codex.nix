@@ -1,4 +1,4 @@
-# users/shared/codex.nix
+# modules/home/codex.nix
 # Codex configuration managed via Home Manager
 
 {

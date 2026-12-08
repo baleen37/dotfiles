@@ -1,4 +1,4 @@
-# Home Manager modules under users/shared/{programs,packages}, discovered from
+# Home Manager modules under modules/home/{programs,packages}, discovered from
 # the directory layout so adding a tool is one file.
 #
 # A module is `<name>.nix` or a `<name>/` directory with a `default.nix`; it
@@ -25,6 +25,6 @@ let
     ) (builtins.readDir dir);
 in
 {
-  programs = discover ../users/shared/programs;
-  packages = discover ../users/shared/packages;
+  programs = discover ../modules/home/programs;
+  packages = discover ../modules/home/packages;
 }

@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Nix flakes-based dotfiles system providing reproducible development environments for macOS and NixOS. Uses mitchellh-style machine, user OS, and Home Manager composition while retaining flake-parts.
+Nix flakes-based dotfiles system providing reproducible development environments for macOS and NixOS. Uses the common `hosts/` + `modules/<class>/` layout (host files vs reusable darwin, nixos and Home Manager modules), assembled with flake-parts.
 
 ## Essential Commands
 
@@ -81,51 +81,43 @@ The `mkSystem` function provides unified system creation:
 - Takes `name`, `system`, `user`, `darwin`, and host modules
 - Returns darwinSystem or nixosSystem based on platform
 - Handles Home Manager integration automatically
-- Imports `users/shared/darwin.nix` or `users/shared/nixos.nix` for platform policy and caches
+- Imports `modules/darwin/default.nix` or `modules/nixos/default.nix` for platform policy and caches
 
 Key specialArgs passed to all modules:
 
 - `currentSystemUser`: The actual username (e.g., "baleen" or "jito.hello")
 - `isDarwin`: Boolean for platform-specific logic
 
-### User Configuration Structure
+### Module Structure
 
-All user configurations are in `users/shared/` using flat, tool-specific files:
+Reusable modules are split by class under `modules/`:
 
 ```text
-users/shared/
-├── home-manager.nix       # Main entry point; programs/ and packages/ are discovered by lib/home-modules.nix
-├── darwin.nix             # macOS system policy (Determinate Nix, caches)
-├── nixos.nix              # NixOS system policy (Nix, GC, login shell)
-├── development.nix        # Explicit shared development-tool selection
-├── darwin/
-│   ├── system/            # Optional OS preferences, Homebrew and activation
-│   └── home/              # HM input and LaunchServices configuration
-├── programs/             # Tool-specific configuration modules
-│   ├── git.nix          # Git configuration with aliases
-│   ├── vim.nix          # Vim/Neovim setup
-│   ├── zsh/             # Zsh configuration (default.nix, claude-wrappers.nix, ...)
-│   ├── tmux.nix         # Terminal multiplexer
-│   ├── powerlevel10k.nix # Shell prompt
-│   ├── claude-code.nix  # Claude Code configuration
-│   ├── .config/claude/  # CLAUDE.md, settings, statusline deployed to ~/.claude
-│   └── ...              # codex, hammerspoon, karabiner
-└── packages/             # Categorized package lists
-    ├── core.nix         # Core CLI utilities
-    ├── dev.nix          # Development tools
-    ├── nix-tools.nix    # Nix tooling
-    ├── cloud.nix        # Cloud CLIs
-    ├── security.nix     # Security tools
-    ├── ssh.nix          # SSH-related packages
-    ├── media.nix        # Media tools
-    ├── fonts.nix        # Fonts
-    ├── databases.nix    # Database clients
-    └── ai.nix           # AI tooling
+modules/
+├── home/                  # Home Manager modules
+│   ├── default.nix        # Entry point; programs/ and packages/ are discovered by lib/home-modules.nix
+│   ├── development.nix    # Explicit shared development-tool selection
+│   ├── secrets.nix        # sops-nix user secrets
+│   ├── darwin/            # macOS HM input and LaunchServices configuration
+│   ├── programs/          # Tool-specific configuration modules
+│   │   ├── git.nix        # Git configuration with aliases
+│   │   ├── vim.nix        # Vim/Neovim setup
+│   │   ├── zsh/           # Zsh configuration (default.nix, claude-wrappers.nix, ...)
+│   │   ├── tmux.nix       # Terminal multiplexer
+│   │   ├── claude-code.nix # Claude Code configuration
+│   │   ├── .config/claude/ # CLAUDE.md, settings, statusline deployed to ~/.claude
+│   │   └── ...            # codex, hammerspoon, karabiner
+│   └── packages/          # Categorized package lists (core, dev, cloud, ai, ...)
+├── darwin/                # nix-darwin modules
+│   ├── default.nix        # macOS system policy (Determinate Nix, caches)
+│   └── system/            # Optional OS preferences, Homebrew and activation
+└── nixos/
+    └── default.nix        # NixOS system policy (Nix, GC, login shell)
 ```
 
 **Important**: The `currentSystemUser` variable contains the actual username. User info (name, email) is centralized in `lib/user-info.nix`.
 
-### Machine Configurations
+### Host Configurations
 
 Hosts are declared through the typed internal `dotfiles.hosts` option in
 `flake-modules/hosts.nix` (`system`, `class`, `user`, optional `homeModules`,
@@ -134,23 +126,23 @@ darwinConfiguration or nixosConfiguration via `lib/mksystem.nix`.
 
 Registered system hosts are Darwin `aarch64-darwin`. Standalone Home Manager
 supports `x86_64-linux`; shared checks and tools also support `aarch64-linux`.
-Debian uses native APT and systemd integration under `machines/debian/`.
-Windows uses `machines/windows/configuration.winget` for native apps outside Nix
-(see `machines/windows/README.md`). `dotfiles.hosts.<name>.user` is the host system
+Debian uses native APT and systemd integration under `hosts/debian/`.
+Windows uses `hosts/windows/configuration.winget` for native apps outside Nix
+(see `hosts/windows/README.md`). `dotfiles.hosts.<name>.user` is the host system
 user declaration. `HM_USER` is separate and only selects a standalone Home
 Manager profile.
 
-Hardware and system settings live under `machines/`:
+Hardware and system settings live under `hosts/`:
 
 ```text
-machines/
+hosts/
 ├── darwin/
 │   └── common.nix              # Shared by every Darwin host
 ├── debian/                     # Native APT and systemd integration
 └── windows/                    # Windows side, outside Nix: winget config, SSH bootstrap
 ```
 
-Darwin hosts each register `machines/darwin/<host>.nix`. Machine files import
+Darwin hosts each register `hosts/darwin/<host>.nix`. Machine files import
 `common.nix` and select apps, macOS settings and Home Manager features.
 The NixOS system factory remains available, with no registered NixOS hosts.
 
@@ -189,22 +181,22 @@ does not change host metadata.
 
 **User packages** (CLI tools, development utilities):
 
-- Add to the appropriate category file in `users/shared/packages/` (e.g., `dev.nix` for development tools)
-- Or create/modify specific tool configuration in `users/shared/programs/*.nix`
-- A new `<name>.nix` (or `<name>/default.nix`) under `programs/` or `packages/` is imported automatically by `lib/home-modules.nix`; do not edit `home-manager.nix`
+- Add to the appropriate category file in `modules/home/packages/` (e.g., `dev.nix` for development tools)
+- Or create/modify specific tool configuration in `modules/home/programs/*.nix`
+- A new `<name>.nix` (or `<name>/default.nix`) under `programs/` or `packages/` is imported automatically by `lib/home-modules.nix`; do not edit `modules/home/default.nix`
 
 **Module enable pattern** (`modules.programs.<name>`, `modules.packages.<name>`):
 
 - Optional modules use `lib.mkEnableOption` with a false default. Git and SSH remain enabled; the shared Home Manager entry point provides basic Zsh and age.
-- Select user features in `machines/<platform>/<host>.nix` under `home-manager.users.${currentSystemUser}.modules`.
+- Select user features in `hosts/<platform>/<host>.nix` under `home-manager.users.${currentSystemUser}.modules`.
 - Helpers imported by a module belong inside its directory.
 - Standalone Home Manager outputs explicitly select existing features in `flake-modules/home.nix`; retain `HM_USER` selection.
 
 **macOS apps and automation**:
 
 - Declare casks and App Store apps in each Mac's machine file.
-- Keep implementations in `users/shared/`; import shared Darwin preferences, power and cleanup modules only for hosts that select them.
-- Tie app configuration and activation to feature selection. A new host using only `machines/darwin/common.nix` must have no GUI apps or personal automation.
+- Keep implementations in `modules/`; import shared Darwin preferences, power and cleanup modules only for hosts that select them.
+- Tie app configuration and activation to feature selection. A new host using only `hosts/darwin/common.nix` must have no GUI apps or personal automation.
 
 ### Adding New Users
 
@@ -218,7 +210,7 @@ does not change host metadata.
      system = "aarch64-darwin";
      class = "darwin";
      user = "newusername";
-     machineModules = [ ../machines/darwin/newmachine.nix ];
+     machineModules = [ ../hosts/darwin/newmachine.nix ];
    };
    ```
 
@@ -226,7 +218,7 @@ does not change host metadata.
    updating alongside.
 
 2. Macs that set `modules.programs.syncthing.enable` in their machine file sync
-   `~/wiki` (`users/shared/programs/syncthing.nix`). To pair a new one, run `just syncthing-id` on it (writes `syncthingId` into
+   `~/wiki` (`modules/home/programs/syncthing.nix`). To pair a new one, run `just syncthing-id` on it (writes `syncthingId` into
    its `hosts.nix` entry), commit, `just switch` on each Mac, then add the device
    on the hub's web UI. Devices and folders added in a Mac's web UI are removed
    on the next switch.
@@ -262,7 +254,7 @@ pre-commit run --all-files  # Run all pre-commit hooks
 This system uses Determinate Nix installer on macOS:
 
 - `nix.enable = false` is forced by the Determinate nix-darwin module (`determinateNix.enable` defaults to true)
-- Cache settings managed via `determinateNix.customSettings` in `users/shared/darwin.nix`
+- Cache settings managed via `determinateNix.customSettings` in `modules/darwin/default.nix`
 - All Nix configuration is in `/etc/nix/nix.custom.conf`
 
 ### Performance Optimizations
@@ -315,7 +307,7 @@ CI VM fixtures declare static test users; shell user variables do not select a d
 
 ### Adding Machine-Specific Settings
 
-Machine files select apps, settings and user features. Shared implementations and option declarations stay in `users/shared/`.
+Machine files select apps, settings and user features. Shared implementations and option declarations stay in `modules/`.
 
 ## Troubleshooting
 
@@ -356,16 +348,16 @@ trusted-users = root @admin yourusername
 
 ### User Configuration
 
-- **users/shared/home-manager.nix**: Main user config entry point, imports all tool modules
-- **users/shared/darwin/system/default.nix**: Optional macOS settings (Dock, Finder, performance tweaks)
-- **users/shared/darwin/system/homebrew.nix**: Shared Homebrew implementation; app selection stays in machines
-- **users/shared/darwin/system/scripts.nix**: App cleanup and helper scripts
-- **users/shared/programs/git.nix**: Git configuration with centralized user info from lib/user-info.nix
-- **users/shared/programs/vim.nix**: Vim setup with airline, tmux-navigator, relative line numbers
-- **users/shared/programs/zsh/**: Zsh environment with fzf, direnv, Claude/Codex aliases
-- **users/shared/programs/tmux.nix**: Tmux config with vi-mode copy-paste, OSC52 clipboard
-- **users/shared/programs/powerlevel10k.nix**: Prompt (Pure preset, instant prompt)
-- **users/shared/programs/claude-code.nix**: Deploys CLAUDE.md, settings, statusline, and worktree hook to ~/.claude (commands/skills/hooks come from an external plugin)
+- **modules/home/default.nix**: Main user config entry point, imports all tool modules
+- **modules/darwin/system/default.nix**: Optional macOS settings (Dock, Finder, performance tweaks)
+- **modules/darwin/system/homebrew.nix**: Shared Homebrew implementation; app selection stays in machines
+- **modules/darwin/system/scripts.nix**: App cleanup and helper scripts
+- **modules/home/programs/git.nix**: Git configuration with centralized user info from lib/user-info.nix
+- **modules/home/programs/vim.nix**: Vim setup with airline, tmux-navigator, relative line numbers
+- **modules/home/programs/zsh/**: Zsh environment with fzf, direnv, Claude/Codex aliases
+- **modules/home/programs/tmux.nix**: Tmux config with vi-mode copy-paste, OSC52 clipboard
+- **modules/home/programs/powerlevel10k.nix**: Prompt (Pure preset, instant prompt)
+- **modules/home/programs/claude-code.nix**: Deploys CLAUDE.md, settings, statusline, and worktree hook to ~/.claude (commands/skills/hooks come from an external plugin)
 
 ### Testing and Quality
 
@@ -385,14 +377,14 @@ trusted-users = root @admin yourusername
 
 ### Shell Aliases and Shortcuts
 
-The zsh configuration provides these shortcuts (defined in `users/shared/programs/zsh/`):
+The zsh configuration provides these shortcuts (defined in `modules/home/programs/zsh/`):
 
 - `cc`: Claude Code with permission checks disabled (`claude --dangerously-skip-permissions`)
 - `wt`: Git worktree management (fzf picker, create, list, prune)
 
 ### Tool Configuration Highlights
 
-**Vim** (users/shared/programs/vim.nix):
+**Vim** (modules/home/programs/vim.nix):
 
 - Leader key: Space
 - LocalLeader: `,` (comma)
@@ -400,7 +392,7 @@ The zsh configuration provides these shortcuts (defined in `users/shared/program
 - Window navigation: Ctrl+h/j/k/l
 - Buffer navigation: Tab/Shift+Tab
 
-**Tmux** (users/shared/programs/tmux.nix):
+**Tmux** (modules/home/programs/tmux.nix):
 
 - Prefix: Ctrl+a
 - Splits use tmux's default keys (`%` left/right, `"` top/bottom), re-bound only to keep the current pane's path

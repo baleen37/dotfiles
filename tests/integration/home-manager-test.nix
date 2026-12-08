@@ -1,6 +1,6 @@
 # tests/integration/home-manager-test.nix
 #
-# Covers users/shared/home-manager.nix, the entry point every host shares.
+# Covers modules/home/default.nix, the entry point every host shares.
 #
 # Identity settings are read from a raw import of the file. Module wiring is
 # read from the merged configuration of real hosts: home-manager.nix imports
@@ -20,7 +20,7 @@ let
 
   mkConfig =
     user:
-    import ../../users/shared/home-manager.nix {
+    import ../../modules/home/default.nix {
       inherit pkgs lib inputs;
       config = { };
       currentSystemUser = user;
@@ -49,7 +49,7 @@ let
 
   # Check that the shared selection reaches real outputs; optional categories
   # added for one platform must not become mandatory on every other platform.
-  development = (import ../../users/shared/development.nix { }).modules;
+  development = (import ../../modules/home/development.nix { }).modules;
   enablesDevelopment =
     users:
     lib.all (
@@ -94,21 +94,21 @@ in
     ) "home-manager.nix must not set modules.*; each module's enable default owns the decision")
 
     (helpers.assertTest "darwin-imports-every-program" (importsEveryModule "programs" darwinUsers)
-      "macbook-pro Home Manager config must declare exactly the modules under users/shared/programs"
+      "macbook-pro Home Manager config must declare exactly the modules under modules/home/programs"
     )
 
     (helpers.assertTest "darwin-imports-every-package-category"
       (importsEveryModule "packages" darwinUsers)
-      "macbook-pro Home Manager config must declare exactly the modules under users/shared/packages"
+      "macbook-pro Home Manager config must declare exactly the modules under modules/home/packages"
     )
 
     (helpers.assertTest "linux-imports-every-program" (importsEveryModule "programs" linuxUsers)
-      "Linux Home Manager config must declare exactly the modules under users/shared/programs"
+      "Linux Home Manager config must declare exactly the modules under modules/home/programs"
     )
 
     (helpers.assertTest "linux-imports-every-package-category"
       (importsEveryModule "packages" linuxUsers)
-      "Linux Home Manager config must declare exactly the modules under users/shared/packages"
+      "Linux Home Manager config must declare exactly the modules under modules/home/packages"
     )
 
     (helpers.assertTest "darwin-selects-shared-development" (enablesDevelopment darwinUsers)

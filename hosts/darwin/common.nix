@@ -1,4 +1,4 @@
-# machines/darwin/common.nix
+# hosts/darwin/common.nix
 {
   config,
   lib,

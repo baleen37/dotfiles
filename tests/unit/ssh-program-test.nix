@@ -12,7 +12,7 @@ let
   hm = inputs.home-manager.lib.homeManagerConfiguration {
     inherit pkgs;
     modules = [
-      ../../users/shared/programs/ssh.nix
+      ../../modules/home/programs/ssh.nix
       {
         home = {
           username = "testuser";

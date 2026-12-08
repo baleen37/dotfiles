@@ -14,7 +14,7 @@ let
   herdrSimPackage = inputs.herdr-sim.packages.${pkgs.stdenv.hostPlatform.system}.default;
 in
 {
-  # On macOS this also gates the herdr-app cask (machines/darwin/*.nix).
+  # On macOS this also gates the herdr-app cask (hosts/darwin/*.nix).
   options.modules.programs.herdr.enable = lib.mkEnableOption "Herdr desktop app support";
 
   config = lib.mkIf cfg.enable {

@@ -119,7 +119,7 @@ ensure_local_host() {
     system = "aarch64-darwin";
     class = "darwin";
     user = "$(id -un)";
-    machineModules = [ ../machines/darwin/common.nix ];
+    machineModules = [ ../hosts/darwin/common.nix ];
   };
 }
 EOF

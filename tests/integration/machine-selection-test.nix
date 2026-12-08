@@ -20,7 +20,7 @@ let
       system = "aarch64-darwin";
       user = "probe";
       darwin = true;
-      machineModules = [ ../../machines/darwin/common.nix ];
+      machineModules = [ ../../hosts/darwin/common.nix ];
     }).config;
   home = minimal.home-manager.users.probe;
   disabled =

@@ -7,7 +7,7 @@
 {
   imports = [
     ./common.nix
-    ../../users/shared/darwin/system
+    ../../modules/darwin/system
   ];
 
   programs._1password.enable = true;
@@ -39,7 +39,7 @@
   ];
 
   home-manager.users.${currentSystemUser} = {
-    imports = [ ../../users/shared/development.nix ];
+    imports = [ ../../modules/home/development.nix ];
     modules.programs.hammerspoon.enable = true;
     modules.programs.karabiner.enable = true;
     modules.programs.rustdesk.enable = true;

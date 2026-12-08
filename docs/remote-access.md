@@ -20,7 +20,7 @@ cd ~/dotfiles
 OAuth는 배포하지 않는다. Tailscale CLI가 필요할 때 가입 키를 발급하므로 주기적인 가입
 키 교체나 별도 발급 서버가 필요 없다.
 
-`machines/remote-access.json`의 `tailscale.tags`가 신규 기기의 태그를 선언한다.
+`hosts/remote-access.json`의 `tailscale.tags`가 신규 기기의 태그를 선언한다.
 OAuth에는 `ephemeral=false&preauthorized=true`를 지정해 지속적으로 사용할 기기를
 등록한다. 기존 가입 기기는 자격증명을 다시 사용하거나 태그·identity를 바꾸지 않는다.
 일반 가입 키의 최대 90일 만료와 등록된 기기의 node key 만료는 별도다.
@@ -36,7 +36,7 @@ OAuth에는 `ephemeral=false&preauthorized=true`를 지정해 지속적으로 �
 | macOS GUI 앱           | Nix에 선언한 Homebrew cask    | RustDesk·Tailscale 설치                     |
 | Debian 사용자 환경     | 기존 standalone Home Manager  | 기존 사용자 환경 유지                       |
 | Debian 네이티브 앱     | APT·검증된 `.deb`             | bootstrap에서 설치, switch에서 적용         |
-| 공통 원격 접속 정책    | `machines/remote-access.json` | `scripts/lib/remote_access.py`로 한 번 적용 |
+| 공통 원격 접속 정책    | `hosts/remote-access.json` | `scripts/lib/remote_access.py`로 한 번 적용 |
 
 Debian의 Nix 사용자 환경과 네이티브 앱 설치는 서로 덮어쓰지 않는다. 이번 `switch.sh`는
 Debian 네이티브 영역을 담당하고 기존 Nix 기반은 그대로 유지한다. Windows 네이티브 앱은
@@ -53,7 +53,7 @@ switch를 계속한다. 로그인 후 `switch.sh`를 다시 실행하면 적용�
 Debian은 APT로 설치·버전을 관리하고 RustDesk·Tailscale 자체 서비스만 부팅 시 시작한다.
 별도 설정 타이머·복호화 서비스·적용기 복사본은 설치하지 않는다. 더 높은 설치 버전은
 내리지 않으며, 필요한 버전이 이미 설치됐으면 해당 `.deb`를 다시 받지 않는다.
-세부 준비 과정은 [Debian 안내](../machines/debian/README.md)를 따른다.
+세부 준비 과정은 [Debian 안내](../hosts/debian/README.md)를 따른다.
 
 공통 코드는 현재 옵션을 읽고 필요한 항목만 변경한 뒤 다시 읽어 확인한다. RustDesk
 비밀번호는 비밀 값·정책·앱 파일 revision이 바뀔 때만 설정한다. 이 marker는 실제 비밀번호의

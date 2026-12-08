@@ -42,7 +42,7 @@ let
       user = probeUser;
       darwin = true;
       inherit homeModules;
-      machineModules = [ ../../machines/darwin/common.nix ];
+      machineModules = [ ../../hosts/darwin/common.nix ];
     }).config.home-manager.users.${probeUser}.modules.programs.hammerspoon.enable;
 
   overridden = hammerspoonEnabledWith { modules.programs.hammerspoon.enable = true; };

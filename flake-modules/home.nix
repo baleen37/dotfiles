@@ -26,8 +26,8 @@ let
           currentSystemUser = userName;
         };
         modules = [
-          ../users/shared/home-manager.nix
-          ../users/shared/development.nix
+          ../modules/home/default.nix
+          ../modules/home/development.nix
           {
             modules.packages.chrome.enable = system == "x86_64-linux";
             modules.programs.hammerspoon.enable = isDarwin;

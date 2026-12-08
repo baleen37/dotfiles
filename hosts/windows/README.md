@@ -25,4 +25,4 @@ Windows native apps are declared in `configuration.winget` and applied with
 ## Validating changes
 
 `.github/workflows/windows.yml` runs `winget configure validate` on every change
-under `machines/windows/`. It does not install anything.
+under `hosts/windows/`. It does not install anything.

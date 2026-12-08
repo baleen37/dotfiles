@@ -32,7 +32,7 @@ def remote_access(mode, key_file, failure):
     # This CLI suppresses secrets itself; preserve its actionable diagnostics.
     command = [
         sys.executable, str(REPO / "scripts/lib/remote_access.py"), mode,
-        str(REPO / "machines/remote-access.json"),
+        str(REPO / "hosts/remote-access.json"),
         str(REPO / "secrets/remote-access.json"), str(key_file.resolve()),
     ]
     result = subprocess.run(command if os.geteuid() == 0 else ["sudo", "--", *command])
@@ -50,7 +50,7 @@ def check_secrets(key_file):
 def preflight(config, key_file):
     """Read-only native readiness, also called before Home Manager activation."""
     validate_declaration(config)
-    policy = load_policy(REPO / "machines/syncthing.json")
+    policy = load_policy(REPO / "hosts/syncthing.json")
     required = ("age-keygen", "sops", "systemctl", "syncthing", "rustdesk", "tailscale")
     if any(shutil.which(tool) is None for tool in required):
         raise RuntimeError("Native tools are missing: run ./bootstrap.sh")
@@ -69,7 +69,7 @@ def apply(config, key_file):
 
 
 def main():
-    config = json.loads((REPO / "machines/remote-access.json").read_text())
+    config = json.loads((REPO / "hosts/remote-access.json").read_text())
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=["bootstrap", "switch", "check"])
     parser.add_argument("--build", action="store_true")
@@ -79,7 +79,7 @@ def main():
         parser.error("--build is only valid with switch")
     if args.build:
         validate_declaration(config)
-        load_policy(REPO / "machines/syncthing.json")
+        load_policy(REPO / "hosts/syncthing.json")
         print("Debian native declarations valid; no keys read or host changes made.")
     elif args.mode == "check":
         preflight(config, key_file)
