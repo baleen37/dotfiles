@@ -32,8 +32,7 @@ let
         {
           _module.args = {
             pkgs = mockPkgs isDarwin;
-            inherit inputs isDarwin;
-            currentSystemUser = "testuser";
+            inherit inputs;
           };
           _module.check = false;
         }

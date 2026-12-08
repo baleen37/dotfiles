@@ -4,12 +4,11 @@
   config,
   lib,
   pkgs,
-  currentSystemUser,
   currentSystemName,
   ...
 }:
 let
-  home = config.home-manager.users.${currentSystemUser};
+  home = config.home-manager.users.${config.dotfiles.user};
   rustdeskEnabled = home.modules.programs.rustdesk.enable;
   python = "${pkgs.python3}/bin/python3";
   driver = ../../../scripts/lib/remote_access.py;
@@ -35,7 +34,7 @@ in
       # and starts the user's RustDesk server. A desktop not logged in skips it.
       system.activationScripts.postActivation.text = lib.mkAfter ''
         echo "Applying RustDesk remote-access settings..." >&2
-        ${python} ${driver} darwin ${lib.escapeShellArg currentSystemUser} \
+        ${python} ${driver} darwin ${lib.escapeShellArg config.dotfiles.user} \
           ${lib.escapeShellArg home.sops.secrets.rustdesk-password.path} ${policy} \
           || echo "warning: RustDesk settings not applied; log in to the desktop and rerun ./switch.sh" >&2
       '';

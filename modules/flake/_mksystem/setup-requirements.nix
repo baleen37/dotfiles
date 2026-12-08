@@ -2,9 +2,11 @@
   config,
   lib,
   pkgs,
-  isDarwin,
   ...
 }:
+let
+  inherit (pkgs.stdenv.hostPlatform) isDarwin;
+in
 {
   options.dotfiles.setup = {
     homebrewRequired = lib.mkOption {

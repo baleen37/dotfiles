@@ -54,7 +54,6 @@ helpers.testSuite "git-configuration" (
     (assertions.assertAttrEquals "git-enabled" gitConfig.programs.git "enable" true null)
     (assertions.assertAttrEquals "git-lfs-enabled" gitConfig.programs.git.lfs "enable" true null)
 
-
     (assertions.assertAttrEquals "git-core-editor" gitSettings.core "editor" "vim" null)
     # "input" keeps checkouts LF on both macOS and Linux.
     (assertions.assertAttrEquals "git-core-autocrlf" gitSettings.core "autocrlf" "input" null)

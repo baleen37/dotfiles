@@ -16,7 +16,6 @@ let
   hmConfig = import ../../modules/home/default.nix {
     inherit pkgs lib inputs;
     config = { };
-    currentSystemUser = "baleen";
   };
 in
 {

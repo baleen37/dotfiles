@@ -37,8 +37,9 @@ let
     lib.recursiveUpdate
       (import ../../modules/darwin/system/default.nix {
         inherit pkgs lib;
-        config = mockConfig.mkEmptyConfig;
-        currentSystemUser = testUser;
+        config = mockConfig.mkEmptyConfig // {
+          dotfiles.user = testUser;
+        };
       })
       (
         import ../../modules/darwin/system/homebrew.nix {

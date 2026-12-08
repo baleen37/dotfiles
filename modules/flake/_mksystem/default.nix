@@ -32,12 +32,18 @@ systemFunc {
   specialArgs = {
     inherit inputs self;
     currentSystemName = name;
-    currentSystemUser = user;
-    isDarwin = darwin;
   };
 
   modules = [
     ./setup-requirements.nix
+    {
+      options.dotfiles.user = lib.mkOption {
+        type = lib.types.str;
+        readOnly = true;
+        description = "The host's system user, from its dotfiles.hosts entry.";
+      };
+      config.dotfiles.user = user;
+    }
     { nixpkgs.hostPlatform = system; }
   ]
   ++ machineModules
@@ -56,8 +62,6 @@ systemFunc {
         ];
         extraSpecialArgs = {
           inherit inputs self;
-          currentSystemUser = user;
-          isDarwin = darwin;
         };
       };
 

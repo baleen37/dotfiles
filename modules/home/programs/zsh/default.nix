@@ -22,11 +22,11 @@
   pkgs,
   lib,
   config,
-  isDarwin,
   ...
 }:
 
 let
+  inherit (pkgs.stdenv.hostPlatform) isDarwin;
   cfg = config.modules.programs.zsh;
   worktreePackage = pkgs.worktree;
   # Shell init scripts are generated at build time, so shell startup does not

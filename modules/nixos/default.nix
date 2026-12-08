@@ -1,10 +1,10 @@
 # Shared NixOS system policy.
-{ pkgs, currentSystemUser, ... }:
+{ config, pkgs, ... }:
 let
   cacheSettings = (import ../cache-config.nix) // {
     trusted-users = [
       "root"
-      currentSystemUser
+      config.dotfiles.user
     ];
   };
 in
@@ -24,5 +24,5 @@ in
     enableGlobalCompInit = false;
     promptInit = "";
   };
-  users.users.${currentSystemUser}.shell = pkgs.zsh;
+  users.users.${config.dotfiles.user}.shell = pkgs.zsh;
 }

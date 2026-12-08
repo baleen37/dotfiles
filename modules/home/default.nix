@@ -2,9 +2,7 @@
   config,
   pkgs,
   lib,
-  currentSystemUser,
   inputs,
-  isDarwin ? pkgs.stdenv.hostPlatform.isDarwin,
   ...
 }:
 
@@ -27,11 +25,9 @@
     builtins.attrValues discovered.programs ++ builtins.attrValues discovered.packages
   );
 
-  home = {
-    username = currentSystemUser;
-    homeDirectory = if isDarwin then "/Users/${currentSystemUser}" else "/home/${currentSystemUser}";
-    stateVersion = "24.11";
-  };
+  # username and homeDirectory come from users.users on hosts and from
+  # modules/flake/home.nix for standalone profiles.
+  home.stateVersion = "24.11";
 
   # New hosts get a shell and encryption without selecting optional tools.
   programs.zsh.enable = lib.mkDefault true;

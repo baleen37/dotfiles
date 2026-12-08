@@ -1,11 +1,10 @@
 {
   config,
   lib,
-  currentSystemUser,
   ...
 }:
 let
-  modules = config.home-manager.users.${currentSystemUser}.modules;
+  modules = config.home-manager.users.${config.dotfiles.user}.modules;
   apps = {
     hammerspoon = modules.programs.hammerspoon.enable;
     karabiner-elements = modules.programs.karabiner.enable;

@@ -1,5 +1,5 @@
 # Shared macOS system policy; desktop preferences are selected by machines.
-{ inputs, currentSystemUser, ... }:
+{ config, inputs, ... }:
 {
   imports = [ inputs.determinate.darwinModules.default ];
 
@@ -7,7 +7,7 @@
     customSettings = (import ../cache-config.nix) // {
       trusted-users = [
         "root"
-        currentSystemUser
+        config.dotfiles.user
       ];
     };
     determinateNixd.garbageCollector.strategy = "automatic";

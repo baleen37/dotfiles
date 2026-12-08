@@ -345,7 +345,7 @@ trusted-users = root @admin yourusername
 ### Core Infrastructure
 
 - **flake.nix**: Entry point, defines all system configurations and package outputs
-- **modules/flake/_mksystem/default.nix**: System factory function, core abstraction for building Darwin/NixOS systems
+- **modules/flake/\_mksystem/default.nix**: System factory function, core abstraction for building Darwin/NixOS systems
 - **justfile**: High-level commands, CI integration, and cross-platform build orchestration
 
 ### User Configuration
@@ -441,7 +441,7 @@ and covers nothing.
 ## References
 
 - **flake.nix**: Entry point, defines all configurations
-- **modules/flake/_mksystem/default.nix**: System factory, core abstraction
+- **modules/flake/\_mksystem/default.nix**: System factory, core abstraction
 - **justfile**: High-level commands and CI integration
 - **.pre-commit-config.yaml**: Quality enforcement hooks
 - **tests/default.nix**: Test discovery and orchestration

@@ -98,7 +98,7 @@ in
     expectedUser: darwinConfig:
     helpers.assertTest "system-primary-user" (
       darwinConfig.system.primaryUser == expectedUser
-    ) "system.primaryUser should follow currentSystemUser (${expectedUser})";
+    ) "system.primaryUser should follow dotfiles.user (${expectedUser})";
 
   assertDocumentationDisabled =
     darwinConfig:

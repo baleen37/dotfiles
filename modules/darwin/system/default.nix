@@ -9,8 +9,8 @@
 # - Korean keyboard support with ctrl+space
 
 {
+  config,
   pkgs,
-  currentSystemUser,
   ...
 }:
 
@@ -130,7 +130,7 @@ in
   };
 
   system = {
-    primaryUser = currentSystemUser; # Dynamic user resolution for multi-environment support
+    primaryUser = config.dotfiles.user;
     checks.verifyNixPath = false; # Disable NIX_PATH verification for cleaner builds
   };
 

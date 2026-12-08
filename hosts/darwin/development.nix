@@ -1,9 +1,5 @@
 # Opt-in Mac development composition. common.nix stays minimal.
-{
-  config,
-  currentSystemUser,
-  ...
-}:
+{ config, ... }:
 {
   imports = [
     ./common.nix
@@ -38,17 +34,12 @@
     }
   ];
 
-  home-manager.users.${currentSystemUser} = {
+  home-manager.users.${config.dotfiles.user} = {
     imports = [ ../../modules/home/development.nix ];
-    modules.programs.hammerspoon.enable = true;
-    modules.programs.karabiner.enable = true;
-    modules.programs.rustdesk.enable = true;
     modules.programs.tailscale.enable = true;
     modules.programs.syncthing.enable = true;
-    modules.darwin.keyboard-input.enable = true;
     modules.darwin.keyboard-input.reserveCommandSpace = builtins.any (
       c: c.name == "raycast"
     ) config.homebrew.casks;
-    modules.darwin.vscode.enable = true;
   };
 }

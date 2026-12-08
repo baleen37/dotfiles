@@ -22,20 +22,13 @@ let
         inherit pkgs;
         extraSpecialArgs = {
           inherit inputs self;
-          inherit isDarwin;
-          currentSystemUser = userName;
         };
         modules = [
           ../home/default.nix
           ../home/development.nix
           {
-            modules.packages.chrome.enable = system == "x86_64-linux";
-            modules.programs.hammerspoon.enable = isDarwin;
-            modules.programs.karabiner.enable = isDarwin;
-            modules.programs.rustdesk.enable = isDarwin;
-            modules.darwin.keyboard-input.enable = isDarwin;
-            modules.darwin.keyboard-input.reserveCommandSpace = isDarwin;
-            modules.darwin.vscode.enable = isDarwin;
+            home.username = userName;
+            home.homeDirectory = if isDarwin then "/Users/${userName}" else "/home/${userName}";
           }
         ];
       }

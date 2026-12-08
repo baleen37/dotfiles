@@ -30,8 +30,6 @@ let
             {
               _module.args = {
                 inherit pkgs inputs;
-                currentSystemUser = "testuser";
-                isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
               };
               _module.check = false;
             }

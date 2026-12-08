@@ -30,13 +30,13 @@ OAuth에는 `ephemeral=false&preauthorized=true`를 지정해 지속적으로 �
 
 ## 도구별 책임
 
-| 대상                   | 기존 IaC·네이티브 도구        | 적용 흐름                                   |
-| ---------------------- | ----------------------------- | ------------------------------------------- |
-| macOS 기반·사용자 환경 | Nix·nix-darwin·Home Manager   | 기존 `switch.sh`                            |
-| macOS GUI 앱           | Nix에 선언한 Homebrew cask    | RustDesk·Tailscale 설치                     |
-| Debian 사용자 환경     | 기존 standalone Home Manager  | 기존 사용자 환경 유지                       |
-| Debian 네이티브 앱     | APT·검증된 `.deb`             | bootstrap에서 설치, switch에서 적용         |
-| 공통 원격 접속 정책    | `hosts/remote-access.json` | `scripts/lib/remote_access.py`로 한 번 적용 |
+| 대상                   | 기존 IaC·네이티브 도구       | 적용 흐름                                   |
+| ---------------------- | ---------------------------- | ------------------------------------------- |
+| macOS 기반·사용자 환경 | Nix·nix-darwin·Home Manager  | 기존 `switch.sh`                            |
+| macOS GUI 앱           | Nix에 선언한 Homebrew cask   | RustDesk·Tailscale 설치                     |
+| Debian 사용자 환경     | 기존 standalone Home Manager | 기존 사용자 환경 유지                       |
+| Debian 네이티브 앱     | APT·검증된 `.deb`            | bootstrap에서 설치, switch에서 적용         |
+| 공통 원격 접속 정책    | `hosts/remote-access.json`   | `scripts/lib/remote_access.py`로 한 번 적용 |
 
 Debian의 Nix 사용자 환경과 네이티브 앱 설치는 서로 덮어쓰지 않는다. 이번 `switch.sh`는
 Debian 네이티브 영역을 담당하고 기존 Nix 기반은 그대로 유지한다. Windows 네이티브 앱은
