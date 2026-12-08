@@ -87,7 +87,7 @@ declaration without activating the environment, retrieving keys or applying serv
 
 ### macOS permissions
 
-The read-only `dotfiles.setup` options in `lib/setup-requirements.nix` derive
+The read-only `dotfiles.setup` options in `modules/flake/_mksystem/setup-requirements.nix` derive
 Homebrew and App Management requirements from each host configuration.
 Bootstrap and switch consume these values.
 
@@ -214,7 +214,7 @@ by these scripts.
 The layout separates host files (`hosts/`) from reusable modules split by class (`modules/{home,darwin,nixos}/`), the shape most popular Nix configurations use (ADR 0007). Flake-parts continues to assemble the outputs, and the package/overlay layout retains [Misterio77’s standard template](https://github.com/Misterio77/nix-starter-configs/tree/main/standard):
 
 - Define custom packages in `pkgs/` and named overlays in `overlays/`.
-- Assemble flake outputs in `modules/flake/`; keep shared configuration logic in `lib/`.
+- Assemble flake outputs in `modules/flake/`; keep the system factory in `modules/flake/_mksystem/`.
 - Select host-specific features in `hosts/` and keep shared user configuration in `modules/home/`.
 - Add public `modules/nixos/` or `modules/home-manager/` outputs only when another repository needs reusable modules. Do not add empty directories or move files solely to match the template.
 
@@ -224,11 +224,6 @@ The layout separates host files (`hosts/`) from reusable modules split by class 
 dotfiles/
 ├── justfile             # Public task runner (CI and local development)
 ├── flake.nix            # Inputs; outputs are assembled by modules/flake/
-├── lib/
-│   ├── mksystem.nix     # System factory (Darwin or NixOS + Home Manager)
-│   ├── home-modules.nix # Auto-discovers modules/home/{programs,packages}
-│   ├── cache-config.nix
-│   └── user-info.nix    # Single source of truth for name and email
 ├── overlays/default.nix # Named additions, modifications, and worktree overlays
 ├── pkgs/default.nix     # Custom package definitions
 ├── hosts/
@@ -247,9 +242,11 @@ dotfiles/
 │   │   ├── checks.nix     # tests/ -> flake checks
 │   │   ├── packages.nix   # Exports packages from pkgs/
 │   │   ├── dev-shells.nix # nix develop shell
-│   │   └── formatter.nix  # treefmt (nixfmt, statix, deadnix, shfmt, prettier)
+│   │   ├── formatter.nix  # treefmt (nixfmt, statix, deadnix, shfmt, prettier)
+│   │   └── _mksystem/     # System factory (Darwin or NixOS + Home Manager); `_` keeps import-tree out
 │   ├── home/              # Home Manager modules
 │   │   ├── default.nix    # Home Manager entry point
+│   │   ├── discover.nix   # Auto-discovers programs/ and packages/
 │   │   ├── development.nix # Explicit shared development-tool selection
 │   │   ├── darwin/        # macOS Home Manager input and LaunchServices settings
 │   │   ├── programs/      # One file (or directory) per tool; .config/ holds raw config files
@@ -257,7 +254,8 @@ dotfiles/
 │   ├── darwin/
 │   │   ├── default.nix    # macOS system policy (Determinate Nix and caches)
 │   │   └── system/        # Optional macOS preferences, Homebrew and activation
-│   └── nixos/default.nix  # NixOS system policy (Nix, GC, login shell)
+│   ├── nixos/default.nix  # NixOS system policy (Nix, GC, login shell)
+│   └── cache-config.nix   # Binary caches shared by darwin and nixos (mirrored in flake.nix)
 └── tests/               # unit/, integration/, containers/, lib/
 ```
 
@@ -277,10 +275,10 @@ outside the repository and never track it.
 1. `modules/flake/hosts.nix` declares each host's `system`, `class`
    (`darwin` or `nixos`), system `user`, `machineModules`, and optional
    `homeModules` overrides.
-2. `modules/flake/systems.nix` passes each entry to `lib/mksystem.nix`.
-3. `lib/mksystem.nix` combines machine modules, `modules/darwin/default.nix` or
+2. `modules/flake/systems.nix` passes each entry to `modules/flake/_mksystem/default.nix`.
+3. `modules/flake/_mksystem/default.nix` combines machine modules, `modules/darwin/default.nix` or
    `modules/nixos/default.nix`, and Home Manager with `modules/home/default.nix`.
-4. `lib/home-modules.nix` imports every module under `modules/home/programs/`
+4. `modules/home/discover.nix` imports every module under `modules/home/programs/`
    and `modules/home/packages/`. Optional features default to off. Machine files select
    `modules.<category>.<name>.enable` under `home-manager.users.${currentSystemUser}`.
    New hosts receive Zsh, Git, the SSH client and age.

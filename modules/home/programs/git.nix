@@ -1,10 +1,9 @@
 # Git 버전 관리 설정
 #
 # Git 전역 설정, 별칭, 무시 파일 패턴을 관리하는 모듈
-# modules/shared/programs/git.nix에서 modules/home/programs/git.nix로 추출
 #
 # 주요 기능:
-#   - 사용자 정보: 이름, 이메일 (lib/user-info.nix에서 자동 적용)
+#   - 사용자 정보: 이름, 이메일
 #   - Git LFS: 대용량 파일 지원 활성화
 #   - 전역 gitignore: 에디터, OS, 빌드 파일 자동 제외
 #   - Pull 전략: rebase 기본 설정 (autoStash 활성화)
@@ -25,9 +24,8 @@
 { config, lib, ... }:
 
 let
-  # User information from lib/user-info.nix
-  userInfo = import ../../../lib/user-info.nix;
-  inherit (userInfo) name email;
+  name = "Jiho Lee";
+  email = "git@baleen.me";
   cfg = config.modules.programs.git;
 in
 {

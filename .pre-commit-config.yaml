@@ -64,7 +64,7 @@ repos:
         entry: scripts/check-cache-sync.sh
         language: script
         pass_filenames: false
-        files: '(flake\.nix|lib/cache-config\.nix)'
+        files: '(flake\.nix|modules/cache-config\.nix)'
 
 # Global configuration
 default_install_hook_types: [pre-commit, pre-push]

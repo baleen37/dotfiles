@@ -7,7 +7,7 @@
 }:
 let
   helpers = import ../lib/test-helpers.nix { inherit pkgs lib; };
-  mkSystem = import ../../lib/mksystem.nix {
+  mkSystem = import ../../modules/flake/_mksystem/default.nix {
     inherit inputs self;
     overlays = with self.overlays; [
       additions

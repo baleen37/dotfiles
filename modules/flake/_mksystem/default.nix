@@ -18,8 +18,8 @@ let
   systemFunc = if darwin then inputs.darwin.lib.darwinSystem else lib.nixosSystem;
 
   # Compose machine, user OS policy and user Home Manager configuration.
-  userOSConfig = if darwin then ../modules/darwin/default.nix else ../modules/nixos/default.nix;
-  userHMConfig = ../modules/home/default.nix;
+  userOSConfig = if darwin then ../../darwin else ../../nixos;
+  userHMConfig = ../../home;
 
   hmModule =
     if darwin then

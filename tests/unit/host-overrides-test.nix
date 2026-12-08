@@ -28,7 +28,7 @@ let
 
   # `self` is only used for flake-level references that this configuration does
   # not reach, so the probe host does not need one.
-  mkSystem = import ../../lib/mksystem.nix {
+  mkSystem = import ../../modules/flake/_mksystem/default.nix {
     inherit inputs overlays;
     self = null;
   };

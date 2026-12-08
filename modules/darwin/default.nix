@@ -4,7 +4,7 @@
   imports = [ inputs.determinate.darwinModules.default ];
 
   determinateNix = {
-    customSettings = (import ../../lib/cache-config.nix) // {
+    customSettings = (import ../cache-config.nix) // {
       trusted-users = [
         "root"
         currentSystemUser

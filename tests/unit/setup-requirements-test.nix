@@ -7,7 +7,7 @@
 }:
 let
   helpers = import ../lib/test-helpers.nix { inherit pkgs lib; };
-  mkSystem = import ../../lib/mksystem.nix { inherit inputs self; };
+  mkSystem = import ../../modules/flake/_mksystem/default.nix { inherit inputs self; };
   minimal = mkSystem "requirements-probe" {
     system = "aarch64-darwin";
     user = "probe";

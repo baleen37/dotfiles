@@ -25,6 +25,6 @@ let
     ) (builtins.readDir dir);
 in
 {
-  programs = discover ../modules/home/programs;
-  packages = discover ../modules/home/packages;
+  programs = discover ./programs;
+  packages = discover ./packages;
 }

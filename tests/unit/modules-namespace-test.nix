@@ -1,5 +1,5 @@
 # modules-namespace-test.nix
-# Every module lib/home-modules.nix discovers must declare its enable option
+# Every module modules/home/discover.nix discovers must declare its enable option
 # under modules.<category>.<name>.enable, where <name> is its file or directory
 # name. home-manager.nix imports whatever is discovered, so a helper .nix file
 # left in programs/ or packages/, or a module whose option name drifted from
@@ -18,7 +18,7 @@
 
 let
   helpers = import ../lib/test-helpers.nix { inherit pkgs lib; };
-  homeModules = import ../../lib/home-modules.nix { inherit lib; };
+  homeModules = import ../../modules/home/discover.nix { inherit lib; };
 
   declaresEnable =
     category: name: modulePath:

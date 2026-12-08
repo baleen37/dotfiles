@@ -3,9 +3,9 @@
 
   nixConfig = {
     # Flake evaluation caches - performance-first order
-    # NOTE: These values are also defined in lib/cache-config.nix for system configuration.
+    # NOTE: These values are also defined in modules/cache-config.nix for system configuration.
     # flake.nix nixConfig cannot import files (must be a top-level attribute set),
-    # so these are maintained separately. Keep in sync with lib/cache-config.nix.
+    # so these are maintained separately. Keep in sync with modules/cache-config.nix.
     substituters = [
       "https://baleen-nix.cachix.org"
       "https://nix-community.cachix.org"
@@ -75,7 +75,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # SSH public keys every NixOS host authorizes (lib/mksystem.nix). Locked like
+    # SSH public keys every NixOS host authorizes (modules/flake/_mksystem/default.nix). Locked like
     # any other input so evaluation stays pure; `nix flake update baleen37-keys`
     # (or Renovate lock maintenance) picks up keys added or removed on GitHub.
     baleen37-keys = {

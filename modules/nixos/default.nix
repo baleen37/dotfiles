@@ -1,7 +1,7 @@
 # Shared NixOS system policy.
 { pkgs, currentSystemUser, ... }:
 let
-  cacheSettings = (import ../../lib/cache-config.nix) // {
+  cacheSettings = (import ../cache-config.nix) // {
     trusted-users = [
       "root"
       currentSystemUser

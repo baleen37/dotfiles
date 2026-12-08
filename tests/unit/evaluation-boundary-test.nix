@@ -13,7 +13,6 @@ let
     lib.concatMap (dir: lib.filter (lib.hasSuffix ".nix") (lib.filesystem.listFilesRecursive dir))
       [
         ../../hosts
-        ../../lib
         ../../modules
         ../../overlays
         ../../pkgs

@@ -10,7 +10,7 @@
 
 let
   helpers = import ../lib/test-helpers.nix { inherit pkgs lib; };
-  homeModules = import ../../lib/home-modules.nix { inherit lib; };
+  homeModules = import ../../modules/home/discover.nix { inherit lib; };
 
   # Override isDarwin in pkgs to simulate Darwin vs Linux
   mockPkgs =

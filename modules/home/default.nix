@@ -19,10 +19,10 @@
     ./darwin/keyboard-input.nix
   ]
   # Every module under programs/ and packages/, each enabled by its own option
-  # default (see lib/home-modules.nix).
+  # default (see modules/home/discover.nix).
   ++ (
     let
-      discovered = import ../../lib/home-modules.nix { inherit lib; };
+      discovered = import ./discover.nix { inherit lib; };
     in
     builtins.attrValues discovered.programs ++ builtins.attrValues discovered.packages
   );

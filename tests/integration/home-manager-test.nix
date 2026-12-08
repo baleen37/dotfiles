@@ -4,7 +4,7 @@
 #
 # Identity settings are read from a raw import of the file. Module wiring is
 # read from the merged configuration of real hosts: home-manager.nix imports
-# whatever lib/home-modules.nix discovers and sets no enable flags, so the
+# whatever modules/home/discover.nix discovers and sets no enable flags, so the
 # merged config is the only place a module that failed to load, or one turned
 # off by a stray definition, shows up.
 {
@@ -33,7 +33,7 @@ let
   homeDirBaleen = hmConfig.home.homeDirectory;
   homeDirJito = hmConfigJito.home.homeDirectory;
 
-  homeModules = import ../../lib/home-modules.nix { inherit lib; };
+  homeModules = import ../../modules/home/discover.nix { inherit lib; };
 
   hmUsers = host: builtins.attrValues host.config.home-manager.users;
   darwinUsers = hmUsers inputs.self.darwinConfigurations.macbook-pro;

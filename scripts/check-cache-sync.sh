@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Check that flake.nix nixConfig and lib/cache-config.nix are in sync.
+# Check that flake.nix nixConfig and modules/cache-config.nix are in sync.
 # Used as a pre-commit hook.
 
 set -euo pipefail
 
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 FLAKE="$REPO_ROOT/flake.nix"
-CACHE_CONFIG="$REPO_ROOT/lib/cache-config.nix"
+CACHE_CONFIG="$REPO_ROOT/modules/cache-config.nix"
 
 # Extract the top-level nixConfig block once for both comparisons.
 # Uses awk for BSD/GNU sed compatibility.
@@ -43,23 +43,23 @@ cache_keys=$(awk '/trusted-public-keys/,/\]/' "$CACHE_CONFIG" \
 errors=0
 
 if [ "$flake_substituters" != "$cache_substituters" ]; then
-  echo "ERROR: substituters mismatch between flake.nix and lib/cache-config.nix" >&2
+  echo "ERROR: substituters mismatch between flake.nix and modules/cache-config.nix" >&2
   echo "" >&2
   echo "flake.nix:" >&2
   echo "$flake_substituters" >&2
   echo "" >&2
-  echo "lib/cache-config.nix:" >&2
+  echo "modules/cache-config.nix:" >&2
   echo "$cache_substituters" >&2
   errors=1
 fi
 
 if [ "$flake_keys" != "$cache_keys" ]; then
-  echo "ERROR: trusted-public-keys mismatch between flake.nix and lib/cache-config.nix" >&2
+  echo "ERROR: trusted-public-keys mismatch between flake.nix and modules/cache-config.nix" >&2
   echo "" >&2
   echo "flake.nix:" >&2
   echo "$flake_keys" >&2
   echo "" >&2
-  echo "lib/cache-config.nix:" >&2
+  echo "modules/cache-config.nix:" >&2
   echo "$cache_keys" >&2
   errors=1
 fi

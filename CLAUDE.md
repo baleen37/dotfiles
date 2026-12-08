@@ -74,7 +74,7 @@ nix build '.#homeConfigurations.baleen-linux.activationPackage'
 
 ## Architecture
 
-### System Factory Pattern (lib/mksystem.nix)
+### System Factory Pattern (modules/flake/_mksystem/default.nix)
 
 The `mkSystem` function provides unified system creation:
 
@@ -95,8 +95,9 @@ Reusable modules are split by class under `modules/`:
 ```text
 modules/
 ├── flake/                 # flake-parts modules: hosts registry, systems, home, checks, devShells
+│   └── _mksystem/         # System factory; `_` keeps import-tree from loading it as a flake module
 ├── home/                  # Home Manager modules
-│   ├── default.nix        # Entry point; programs/ and packages/ are discovered by lib/home-modules.nix
+│   ├── default.nix        # Entry point; programs/ and packages/ are discovered by discover.nix
 │   ├── development.nix    # Explicit shared development-tool selection
 │   ├── secrets.nix        # sops-nix user secrets
 │   ├── darwin/            # macOS HM input and LaunchServices configuration
@@ -112,18 +113,19 @@ modules/
 ├── darwin/                # nix-darwin modules
 │   ├── default.nix        # macOS system policy (Determinate Nix, caches)
 │   └── system/            # Optional OS preferences, Homebrew and activation
-└── nixos/
-    └── default.nix        # NixOS system policy (Nix, GC, login shell)
+├── nixos/
+│   └── default.nix        # NixOS system policy (Nix, GC, login shell)
+└── cache-config.nix       # Binary caches shared by darwin and nixos (mirrored in flake.nix)
 ```
 
-**Important**: The `currentSystemUser` variable contains the actual username. User info (name, email) is centralized in `lib/user-info.nix`.
+**Important**: The `currentSystemUser` variable contains the actual username. The git identity (name, email) is set once in `modules/home/programs/git.nix`.
 
 ### Host Configurations
 
 Hosts are declared through the typed internal `dotfiles.hosts` option in
 `modules/flake/hosts.nix` (`system`, `class`, `user`, optional `homeModules`,
 and required per-host `machineModules`); `modules/flake/systems.nix` turns each entry into a
-darwinConfiguration or nixosConfiguration via `lib/mksystem.nix`.
+darwinConfiguration or nixosConfiguration via `modules/flake/_mksystem/default.nix`.
 
 Registered system hosts are Darwin `aarch64-darwin`. Standalone Home Manager
 supports `x86_64-linux`; shared checks and tools also support `aarch64-linux`.
@@ -184,7 +186,7 @@ does not change host metadata.
 
 - Add to the appropriate category file in `modules/home/packages/` (e.g., `dev.nix` for development tools)
 - Or create/modify specific tool configuration in `modules/home/programs/*.nix`
-- A new `<name>.nix` (or `<name>/default.nix`) under `programs/` or `packages/` is imported automatically by `lib/home-modules.nix`; do not edit `modules/home/default.nix`
+- A new `<name>.nix` (or `<name>/default.nix`) under `programs/` or `packages/` is imported automatically by `modules/home/discover.nix`; do not edit `modules/home/default.nix`
 
 **Module enable pattern** (`modules.programs.<name>`, `modules.packages.<name>`):
 
@@ -343,8 +345,7 @@ trusted-users = root @admin yourusername
 ### Core Infrastructure
 
 - **flake.nix**: Entry point, defines all system configurations and package outputs
-- **lib/mksystem.nix**: System factory function, core abstraction for building Darwin/NixOS systems
-- **lib/user-info.nix**: Centralized user identity (name, email) - single source of truth
+- **modules/flake/_mksystem/default.nix**: System factory function, core abstraction for building Darwin/NixOS systems
 - **justfile**: High-level commands, CI integration, and cross-platform build orchestration
 
 ### User Configuration
@@ -353,7 +354,7 @@ trusted-users = root @admin yourusername
 - **modules/darwin/system/default.nix**: Optional macOS settings (Dock, Finder, performance tweaks)
 - **modules/darwin/system/homebrew.nix**: Shared Homebrew implementation; app selection stays in machines
 - **modules/darwin/system/scripts.nix**: App cleanup and helper scripts
-- **modules/home/programs/git.nix**: Git configuration with centralized user info from lib/user-info.nix
+- **modules/home/programs/git.nix**: Git configuration and the git identity (name, email)
 - **modules/home/programs/vim.nix**: Vim setup with airline, tmux-navigator, relative line numbers
 - **modules/home/programs/zsh/**: Zsh environment with fzf, direnv, Claude/Codex aliases
 - **modules/home/programs/tmux.nix**: Tmux config with vi-mode copy-paste, OSC52 clipboard
@@ -440,7 +441,7 @@ and covers nothing.
 ## References
 
 - **flake.nix**: Entry point, defines all configurations
-- **lib/mksystem.nix**: System factory, core abstraction
+- **modules/flake/_mksystem/default.nix**: System factory, core abstraction
 - **justfile**: High-level commands and CI integration
 - **.pre-commit-config.yaml**: Quality enforcement hooks
 - **tests/default.nix**: Test discovery and orchestration

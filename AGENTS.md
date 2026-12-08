@@ -4,11 +4,11 @@
 
 호스트 파일(`hosts/`)과 클래스별 재사용 모듈(`modules/{home,darwin,nixos}/`)을 나누는 일반적인 배치를 따릅니다(ADR 0007). **flake-parts는 유지**하며, 패키지·오버레이 배치는 기존 [Misterio77 standard](https://github.com/Misterio77/nix-starter-configs/tree/main/standard) 방식을 유지합니다.
 
-- `flake.nix`는 입력과 지원 플랫폼을 선언하고, `modules/flake/`가 flake-parts로 호스트 선언과 출력을 구성합니다. `lib/`에는 시스템 생성과 모듈 탐색 같은 공통 로직을 둡니다.
+- `flake.nix`는 입력과 지원 플랫폼을 선언하고, `modules/flake/`가 flake-parts로 호스트 선언과 출력을 구성합니다. 시스템 생성 함수는 `modules/flake/_mksystem/`, HM 모듈 탐색은 `modules/home/discover.nix`에 둡니다.
 - `pkgs/default.nix`는 커스텀 패키지를 정의하고, `modules/flake/packages.nix`가 패키지 출력으로 연결합니다. 사용자에게 설치할 패키지 목록은 `modules/home/packages/`에 둡니다.
 - `overlays/default.nix`는 `additions`, `modifications`, `worktree`를 이름으로 공개합니다. 적용 순서는 이 순서대로 명시하며, `modules/flake/args.nix`에서 개발용 패키지와 시스템 구성에 전달합니다.
 - 호스트별 설정과 기능 선택은 `hosts/`, 재사용 모듈은 `modules/<class>/`에 둡니다. `modules/home/programs/`와 `modules/home/packages/`의 `<name>.nix` 또는 `<name>/default.nix`는 자동으로 발견됩니다. 도구별 설정 자산은 해당 프로그램 디렉터리에 함께 둡니다.
-- `lib/mksystem.nix`는 호스트 모듈, `modules/darwin` 또는 `modules/nixos`, `modules/home`을 조립합니다. macOS 추가 시스템 설정은 `modules/darwin/system/`, 사용자 세션 설정은 `modules/home/darwin/`에 둡니다. 개발 도구 공통 선택은 `development.nix`를 명시적으로 import하며 최소 호스트에는 적용하지 않습니다.
+- `modules/flake/_mksystem/default.nix`는 호스트 모듈, `modules/darwin` 또는 `modules/nixos`, `modules/home`을 조립합니다. macOS 추가 시스템 설정은 `modules/darwin/system/`, 사용자 세션 설정은 `modules/home/darwin/`에 둡니다. 개발 도구 공통 선택은 `development.nix`를 명시적으로 import하며 최소 호스트에는 적용하지 않습니다.
 - 운영 스크립트는 `scripts/`, 설계 기록은 `docs/`, 테스트는 `tests/`에 둡니다. 설정 정책과 패키지·의존성 선언은 Nix가 소유하고, 스크립트는 준비·빌드·적용 실행을 담당합니다.
 
 `modules/nixos/`와 `modules/home-manager/` 공개 출력은 다른 저장소에서 재사용할 모듈이 실제로 필요할 때 추가합니다. 템플릿과 이름만 맞추기 위한 디렉터리 이동이나 빈 구조는 추가하지 않습니다.
