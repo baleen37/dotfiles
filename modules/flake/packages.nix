@@ -7,6 +7,6 @@ _:
       ...
     }:
     {
-      packages = import ../pkgs pkgs;
+      packages = import ../../pkgs pkgs;
     };
 }

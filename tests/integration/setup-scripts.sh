@@ -23,14 +23,14 @@ for command in age-keygen sops jq ln; do
   ln -s "$(command -v "$command")" "$workspace/tools/bin/$command"
 done
 # Use an actual Git index: source filtering is part of the public CLI contract.
-printf 'keys.txt\nbackup.tar.gz\nprivate/\nflake-modules/hosts.local.nix\n' > "$workspace/repo/.gitignore"
+printf 'keys.txt\nbackup.tar.gz\nprivate/\nmodules/flake/hosts.local.nix\n' > "$workspace/repo/.gitignore"
 git init --quiet "$workspace/repo"
 git -C "$workspace/repo" add .
 printf 'synthetic ignored identity\n' > "$workspace/repo/keys.txt"
 printf 'synthetic ignored backup\n' > "$workspace/repo/backup.tar.gz"
-mkdir -p "$workspace/repo/private" "$workspace/repo/flake-modules"
+mkdir -p "$workspace/repo/private" "$workspace/repo/modules/flake"
 printf 'synthetic private data\n' > "$workspace/repo/private/token"
-printf '{ ... }: {}\n' > "$workspace/repo/flake-modules/hosts.local.nix"
+printf '{ ... }: {}\n' > "$workspace/repo/modules/flake/hosts.local.nix"
 printf '{ ... }: {}\n' > "$workspace/repo/new-module.nix"
 ln -s keys.txt "$workspace/repo/ignored-target-link"
 export DOTFILES_AGE_KEY_REF=op://test/identity/key
@@ -68,7 +68,7 @@ for arg in "$@"; do
     source=${source%%#*}
     [ "$source" != "$TEST_STATE/repo" ]
     [ ! -e "$source/keys.txt" ] && [ ! -e "$source/backup.tar.gz" ] && [ ! -e "$source/private" ]
-    [ -f "$source/new-module.nix" ] && [ -f "$source/flake-modules/hosts.local.nix" ]
+    [ -f "$source/new-module.nix" ] && [ -f "$source/modules/flake/hosts.local.nix" ]
     [ -L "$source/ignored-target-link" ]
     printf '%s\n' "$source" > "$TEST_STATE/source-path"
   fi
@@ -522,8 +522,8 @@ done
 export TEST_SUDO_EXECUTE=0
 cp "$workspace/switch.saved" switch.sh
 # The ignored exception may not point at an arbitrary private file.
-mv "$workspace/repo/flake-modules/hosts.local.nix" "$workspace/registry.saved"
-ln -s "$workspace/identity" "$workspace/repo/flake-modules/hosts.local.nix"
+mv "$workspace/repo/modules/flake/hosts.local.nix" "$workspace/registry.saved"
+ln -s "$workspace/identity" "$workspace/repo/modules/flake/hosts.local.nix"
 expect_failure bash ./switch.sh --build
 grep -q 'local host registry must be a regular file' "$workspace/output"
 [ ! -e "$workspace/just-called" ]

@@ -4,7 +4,7 @@
 # `modules.programs.*.enable` in the resulting darwin configuration.
 #
 # The override is exercised through a throwaway host built here rather than
-# through an entry in flake-modules/hosts.nix. An earlier version of this test
+# through an entry in modules/flake/hosts.nix. An earlier version of this test
 # asserted that kakaostyle-jito had hammerspoon disabled; #1273 deliberately
 # re-enabled it and dropped the override, leaving the test failing on a stale
 # expectation. Building the host locally keeps the feature covered without

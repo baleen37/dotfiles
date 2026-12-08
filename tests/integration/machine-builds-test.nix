@@ -1,6 +1,6 @@
 # tests/integration/machine-builds-test.nix
 #
-# Every host declared in flake-modules/hosts.nix must evaluate. That is most of
+# Every host declared in modules/flake/hosts.nix must evaluate. That is most of
 # the value here: reaching into `.config` forces the module tree, so a broken
 # machine file, a bad option name, or a merge conflict between modules fails
 # this check instead of failing someone's `just switch`.
@@ -67,7 +67,7 @@ in
     # Guards against a host silently vanishing from the flake, e.g. a typo in a
     # hosts.nix `class` value dropping it from both mapAttrs calls.
     (helpers.assertTest "every-host-is-declared" hostsAreDeclared
-      "flake-modules/hosts.nix should expose exactly the known Darwin and NixOS hosts"
+      "modules/flake/hosts.nix should expose exactly the known Darwin and NixOS hosts"
     )
 
     (helpers.assertTest "output-users-match-host-metadata" (

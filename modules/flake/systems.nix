@@ -8,7 +8,7 @@
 }:
 
 let
-  mkSystem = import ../lib/mksystem.nix { inherit inputs self overlays; };
+  mkSystem = import ../../lib/mksystem.nix { inherit inputs self overlays; };
 
   syncthingPeers = lib.mapAttrs (_: h: h.syncthingId) (
     lib.filterAttrs (_: h: h.syncthingId != null) config.dotfiles.hosts

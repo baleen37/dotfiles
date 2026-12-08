@@ -4,7 +4,7 @@
   perSystem =
     { system, pkgs, ... }:
     {
-      checks = import ../tests {
+      checks = import ../../tests {
         inherit
           system
           inputs

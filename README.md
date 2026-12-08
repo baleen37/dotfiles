@@ -10,7 +10,7 @@ tests require Linux with KVM.
 - **Host platforms**: macOS `aarch64-darwin`, standalone Linux Home Manager `x86_64-linux`, and native Debian; shared checks and tools also support `aarch64-linux`
 - **Windows**: native apps from `winget configure` — see [hosts/windows/README.md](hosts/windows/README.md)
 - **Native remote access**: bootstrap prepares APT packages on Debian; `./switch.sh` applies Nix/Homebrew on macOS and shared sops-backed policy — see [docs/remote-access.md](docs/remote-access.md)
-- **Typed host declarations**: every machine is one entry in `flake-modules/hosts.nix`
+- **Typed host declarations**: every machine is one entry in `modules/flake/hosts.nix`
 - **One user configuration**: `modules/home/` is shared by every host and Home Manager profile
 - **Assertions as derivations**: unit, integration, and NixOS VM tests all run through `nix flake check`
 - **Claude Code setup**: `CLAUDE.md`, settings, and statusline deployed to `~/.claude`
@@ -47,7 +47,7 @@ Both scripts select the local host with `hostname -s`; host arguments and
 Every normal switch requires a valid age identity, even without declared secrets.
 Build-only verification skips identity and decryption checks.
 Unknown Macs receive a minimal registration in the ignored
-`flake-modules/hosts.local.nix`: Zsh, Git, the SSH client and age, without GUI apps
+`modules/flake/hosts.local.nix`: Zsh, Git, the SSH client and age, without GUI apps
 or optional development tools. Select additional features in a machine file.
 
 ### 1Password and secret preparation
@@ -121,7 +121,7 @@ existing policies. See [ADR 0003](docs/adr/0003-passwordless-repeat-bootstrap-an
 | `darwinConfigurations` (`aarch64-darwin`) | `macbook-pro`, `baleen-macbook`, `baleen-m2-pro`, `kakaostyle-jito` |
 | `homeConfigurations`                      | `baleen`, `jito.hello`, `testuser`, `baleen-linux`                  |
 
-Host users are declared in `flake-modules/hosts.nix`. `HM_USER` selects only a
+Host users are declared in `modules/flake/hosts.nix`. `HM_USER` selects only a
 standalone Home Manager output; it does not change a host's system user.
 On Linux outside NixOS, standalone mode is selected automatically.
 Without `HM_USER`, it selects the unique profile matching the login
@@ -214,7 +214,7 @@ by these scripts.
 The layout separates host files (`hosts/`) from reusable modules split by class (`modules/{home,darwin,nixos}/`), the shape most popular Nix configurations use (ADR 0007). Flake-parts continues to assemble the outputs, and the package/overlay layout retains [Misterio77’s standard template](https://github.com/Misterio77/nix-starter-configs/tree/main/standard):
 
 - Define custom packages in `pkgs/` and named overlays in `overlays/`.
-- Assemble flake outputs in `flake-modules/`; keep shared configuration logic in `lib/`.
+- Assemble flake outputs in `modules/flake/`; keep shared configuration logic in `lib/`.
 - Select host-specific features in `hosts/` and keep shared user configuration in `modules/home/`.
 - Add public `modules/nixos/` or `modules/home-manager/` outputs only when another repository needs reusable modules. Do not add empty directories or move files solely to match the template.
 
@@ -223,15 +223,7 @@ The layout separates host files (`hosts/`) from reusable modules split by class 
 ```text
 dotfiles/
 ├── justfile             # Public task runner (CI and local development)
-├── flake.nix            # Inputs; outputs are assembled by flake-modules/
-├── flake-modules/
-│   ├── hosts.nix        # Typed dotfiles.hosts entries (the only place a host is declared)
-│   ├── systems.nix      # hosts -> darwinConfigurations / nixosConfigurations
-│   ├── home.nix         # Standalone homeConfigurations
-│   ├── checks.nix       # tests/ -> flake checks
-│   ├── packages.nix     # Exports packages from pkgs/
-│   ├── dev-shells.nix   # nix develop shell
-│   └── formatter.nix    # treefmt (nixfmt, statix, deadnix, shfmt, prettier)
+├── flake.nix            # Inputs; outputs are assembled by modules/flake/
 ├── lib/
 │   ├── mksystem.nix     # System factory (Darwin or NixOS + Home Manager)
 │   ├── home-modules.nix # Auto-discovers modules/home/{programs,packages}
@@ -248,6 +240,14 @@ dotfiles/
 │   ├── debian/            # Native Debian preparation and service application
 │   └── windows/           # winget configuration for the Windows side (not Nix)
 ├── modules/
+│   ├── flake/             # flake-parts modules that assemble the outputs
+│   │   ├── hosts.nix      # Typed dotfiles.hosts entries (the only place a host is declared)
+│   │   ├── systems.nix    # hosts -> darwinConfigurations / nixosConfigurations
+│   │   ├── home.nix       # Standalone homeConfigurations
+│   │   ├── checks.nix     # tests/ -> flake checks
+│   │   ├── packages.nix   # Exports packages from pkgs/
+│   │   ├── dev-shells.nix # nix develop shell
+│   │   └── formatter.nix  # treefmt (nixfmt, statix, deadnix, shfmt, prettier)
 │   ├── home/              # Home Manager modules
 │   │   ├── default.nix    # Home Manager entry point
 │   │   ├── development.nix # Explicit shared development-tool selection
@@ -264,7 +264,7 @@ dotfiles/
 ### Source and secrets boundary
 
 Bootstrap and switch evaluate a temporary snapshot of Git-tracked and unignored
-files, plus the explicitly allowed `flake-modules/hosts.local.nix`. Ignored keys
+files, plus the explicitly allowed `modules/flake/hosts.local.nix`. Ignored keys
 and plaintext backups are excluded before Nix copies source into the store.
 Debian validation, readiness checks and native activation also read that snapshot.
 Darwin activation runs from that same snapshot using `--flake .#<host>`, preserving
@@ -274,10 +274,10 @@ outside the repository and never track it.
 
 ### How a Host Is Built
 
-1. `flake-modules/hosts.nix` declares each host's `system`, `class`
+1. `modules/flake/hosts.nix` declares each host's `system`, `class`
    (`darwin` or `nixos`), system `user`, `machineModules`, and optional
    `homeModules` overrides.
-2. `flake-modules/systems.nix` passes each entry to `lib/mksystem.nix`.
+2. `modules/flake/systems.nix` passes each entry to `lib/mksystem.nix`.
 3. `lib/mksystem.nix` combines machine modules, `modules/darwin/default.nix` or
    `modules/nixos/default.nix`, and Home Manager with `modules/home/default.nix`.
 4. `lib/home-modules.nix` imports every module under `modules/home/programs/`
@@ -303,9 +303,9 @@ do not edit `modules/home/default.nix`.
 `home-manager.users.${currentSystemUser}.modules.programs.hammerspoon.enable = false;`.
 The Mac files also tie Hammerspoon, Karabiner, RustDesk, Herdr and VS Code casks
 to their feature switches. Standalone Home Manager selections live in
-`flake-modules/home.nix`; `HM_USER` still selects the output.
+`modules/flake/home.nix`; `HM_USER` still selects the output.
 
-**Add a host**: add an entry to `dotfiles.hosts` in `flake-modules/hosts.nix`,
+**Add a host**: add an entry to `dotfiles.hosts` in `modules/flake/hosts.nix`,
 then update the expected host list in `tests/integration/machine-builds-test.nix`.
 
 ```nix

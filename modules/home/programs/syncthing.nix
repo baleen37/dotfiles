@@ -19,7 +19,7 @@ in
   options.modules.programs.syncthing = {
     enable = lib.mkEnableOption "Syncthing sync of ~/wiki";
 
-    # Set by flake-modules/systems.nix from the hosts' `syncthingId`s.
+    # Set by modules/flake/systems.nix from the hosts' `syncthingId`s.
     peers = lib.mkOption {
       type = lib.types.attrsOf lib.types.str;
       default = { };

@@ -93,6 +93,6 @@
         "aarch64-linux"
       ];
 
-      imports = [ (import-tree ./flake-modules) ];
+      imports = [ (import-tree ./modules/flake) ];
     };
 }

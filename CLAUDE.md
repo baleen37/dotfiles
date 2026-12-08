@@ -94,6 +94,7 @@ Reusable modules are split by class under `modules/`:
 
 ```text
 modules/
+├── flake/                 # flake-parts modules: hosts registry, systems, home, checks, devShells
 ├── home/                  # Home Manager modules
 │   ├── default.nix        # Entry point; programs/ and packages/ are discovered by lib/home-modules.nix
 │   ├── development.nix    # Explicit shared development-tool selection
@@ -120,8 +121,8 @@ modules/
 ### Host Configurations
 
 Hosts are declared through the typed internal `dotfiles.hosts` option in
-`flake-modules/hosts.nix` (`system`, `class`, `user`, optional `homeModules`,
-and required per-host `machineModules`); `flake-modules/systems.nix` turns each entry into a
+`modules/flake/hosts.nix` (`system`, `class`, `user`, optional `homeModules`,
+and required per-host `machineModules`); `modules/flake/systems.nix` turns each entry into a
 darwinConfiguration or nixosConfiguration via `lib/mksystem.nix`.
 
 Registered system hosts are Darwin `aarch64-darwin`. Standalone Home Manager
@@ -190,7 +191,7 @@ does not change host metadata.
 - Optional modules use `lib.mkEnableOption` with a false default. Git and SSH remain enabled; the shared Home Manager entry point provides basic Zsh and age.
 - Select user features in `hosts/<platform>/<host>.nix` under `home-manager.users.${currentSystemUser}.modules`.
 - Helpers imported by a module belong inside its directory.
-- Standalone Home Manager outputs explicitly select existing features in `flake-modules/home.nix`; retain `HM_USER` selection.
+- Standalone Home Manager outputs explicitly select existing features in `modules/flake/home.nix`; retain `HM_USER` selection.
 
 **macOS apps and automation**:
 
@@ -201,8 +202,8 @@ does not change host metadata.
 ### Adding New Users
 
 1. For permanent machine configuration, add an entry to `dotfiles.hosts` in
-   `flake-modules/hosts.nix`; `hosts.nix` is the only place a host is declared,
-   and `flake-modules/systems.nix` turns each entry into a
+   `modules/flake/hosts.nix`; `hosts.nix` is the only place a host is declared,
+   and `modules/flake/systems.nix` turns each entry into a
    darwinConfiguration or nixosConfiguration by its `class`:
 
    ```nix

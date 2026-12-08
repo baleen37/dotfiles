@@ -47,27 +47,27 @@ in
       system = "aarch64-darwin";
       class = "darwin";
       user = "baleen";
-      machineModules = [ ../hosts/darwin/macbook-pro.nix ];
+      machineModules = [ ../../hosts/darwin/macbook-pro.nix ];
     };
     baleen-macbook = {
       system = "aarch64-darwin";
       class = "darwin";
       user = "baleen";
-      machineModules = [ ../hosts/darwin/baleen-macbook.nix ];
+      machineModules = [ ../../hosts/darwin/baleen-macbook.nix ];
     };
     baleen-m2-pro = {
       system = "aarch64-darwin";
       class = "darwin";
       user = "baleen";
       syncthingId = "GRWLSDU-LQVUNLV-C6YZATS-6MCXPTI-OAJW77W-CYGVSCE-XAA2MB3-F335OAW";
-      machineModules = [ ../hosts/darwin/macbook-pro.nix ];
+      machineModules = [ ../../hosts/darwin/macbook-pro.nix ];
     };
     kakaostyle-jito = {
       system = "aarch64-darwin";
       class = "darwin";
       user = "jito.hello";
       syncthingId = "FAMY2R3-2T2E6RX-UU5H37L-ZGQ5NNV-YG367MA-2VF5G4U-VFHYL4C-USPF3Q6";
-      machineModules = [ ../hosts/darwin/kakaostyle-jito.nix ];
+      machineModules = [ ../../hosts/darwin/kakaostyle-jito.nix ];
     };
   };
 }

@@ -30,7 +30,7 @@ in
         "jito.hello"
         "testuser"
       ]
-    ) "flake-modules/home.nix should expose a homeConfiguration for every supported user")
+    ) "modules/flake/home.nix should expose a homeConfiguration for every supported user")
 
     # Forcing activationPackage is what actually evaluates the module tree.
     (helpers.assertTest "every-user-has-an-activation-package" (lib.all

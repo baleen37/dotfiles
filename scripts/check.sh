@@ -9,7 +9,7 @@ case "$mode" in
 esac
 setup_context
 # Matrix checks describe the versioned registry, not a personal local host.
-rm -f "$SOURCE_DIR/source/flake-modules/hosts.local.nix"
+rm -f "$SOURCE_DIR/source/modules/flake/hosts.local.nix"
 case "$mode" in
   evaluate)
     nix_cmd flake check "$FLAKE_REF" --no-build --all-systems --show-trace

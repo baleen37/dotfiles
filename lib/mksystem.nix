@@ -79,7 +79,7 @@ systemFunc {
       nixpkgs.overlays = overlays;
 
       # The only unfree switch for system builds (darwin and NixOS); perSystem
-      # pkgs get theirs from flake-modules/args.nix.
+      # pkgs get theirs from modules/flake/args.nix.
       nixpkgs.config.allowUnfree = true;
     }
   ];

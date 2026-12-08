@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Write this Mac's Syncthing device ID into its flake-modules/hosts.nix entry,
+# Write this Mac's Syncthing device ID into its modules/flake/hosts.nix entry,
 # generating the key first if there is none. Needs `syncthing` on PATH; run it
 # through `make syncthing-id`. The steps after it are in CLAUDE.md.
 #
@@ -8,7 +8,7 @@ set -euo pipefail
 
 host=$1
 dir="$HOME/Library/Application Support/Syncthing"
-hosts=flake-modules/hosts.nix
+hosts=modules/flake/hosts.nix
 
 [ -f "$dir/cert.pem" ] || syncthing generate --config="$dir" --data="$dir" > /dev/null
 id=$(syncthing device-id --config="$dir" --data="$dir")

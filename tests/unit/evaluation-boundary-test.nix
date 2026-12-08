@@ -3,7 +3,7 @@
 let
   helpers = import ../lib/test-helpers.nix { inherit pkgs lib; };
   flakeSource = builtins.readFile ../../flake.nix;
-  argsSource = builtins.readFile ../../flake-modules/args.nix;
+  argsSource = builtins.readFile ../../modules/flake/args.nix;
   justSource = builtins.readFile ../../justfile;
   envrcSource = builtins.readFile ../../.envrc;
   ciSource = builtins.readFile ../../.github/workflows/ci.yml;
@@ -12,7 +12,6 @@ let
   nixSources =
     lib.concatMap (dir: lib.filter (lib.hasSuffix ".nix") (lib.filesystem.listFilesRecursive dir))
       [
-        ../../flake-modules
         ../../hosts
         ../../lib
         ../../modules
