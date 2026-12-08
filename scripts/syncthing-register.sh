@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Write this Mac's Syncthing device ID into its modules/flake/hosts.nix entry,
 # generating the key first if there is none. Needs `syncthing` on PATH; run it
-# through `make syncthing-id`. The steps after it are in CLAUDE.md.
+# through `just syncthing-id`. The steps after it are in README.md ("Pair a Mac with Syncthing").
 #
 # Usage: scripts/syncthing-register.sh <host>
 set -euo pipefail
@@ -29,4 +29,4 @@ awk -v host="$host" -v id="$id" '
 mv "$hosts.tmp" "$hosts"
 
 echo "$host: syncthingId = $id"
-echo "Next: commit, just switch, then add the device on the hub (see CLAUDE.md)."
+echo "Next: commit, just switch, then add the device on the hub (see README.md)."

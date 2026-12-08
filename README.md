@@ -180,10 +180,10 @@ evaluates the platform matrix. VM tests are separate: `just test-containers`.
 Declare real encrypted files in the appropriate machine's Home Manager module:
 
 ```nix
-home-manager.users.${currentSystemUser} = {
+home-manager.users.${config.dotfiles.user} = {
   sops.defaultSopsFile = ../../secrets/personal.yaml;
   sops.secrets.github-ssh = {
-    path = "/Users/${currentSystemUser}/.ssh/id_ed25519_github";
+    path = "/Users/${config.dotfiles.user}/.ssh/id_ed25519_github";
     mode = "0600";
   };
   sops.secrets.api-token = { }; # Point the consuming app to this file path.
@@ -280,7 +280,7 @@ outside the repository and never track it.
    `modules/nixos/default.nix`, and Home Manager with `modules/home/default.nix`.
 4. `modules/home/discover.nix` imports every module under `modules/home/programs/`
    and `modules/home/packages/`. Optional features default to off. Machine files select
-   `modules.<category>.<name>.enable` under `home-manager.users.${currentSystemUser}`.
+   `modules.<category>.<name>.enable` under `home-manager.users.${config.dotfiles.user}`.
    New hosts receive Zsh, Git, the SSH client and age.
 
 Development hosts explicitly import `modules/home/development.nix` into their
@@ -298,10 +298,10 @@ do not edit `modules/home/default.nix`.
 `hosts/darwin/<host>.nix`. Shared implementations stay in `modules/home/`.
 
 **Disable a module on one host**: edit its machine file, for example
-`home-manager.users.${currentSystemUser}.modules.programs.hammerspoon.enable = false;`.
+`home-manager.users.${config.dotfiles.user}.modules.programs.hammerspoon.enable = false;`.
 The Mac files also tie Hammerspoon, Karabiner, RustDesk, Herdr and VS Code casks
-to their feature switches. Standalone Home Manager selections live in
-`modules/flake/home.nix`; `HM_USER` still selects the output.
+to their feature switches. Selections shared by development hosts and standalone Home Manager live in
+`modules/home/development.nix`; `HM_USER` still selects the standalone output.
 
 **Add a host**: add an entry to `dotfiles.hosts` in `modules/flake/hosts.nix`,
 then update the expected host list in `tests/integration/machine-builds-test.nix`.
@@ -311,7 +311,7 @@ newmachine = {
   system = "aarch64-darwin";
   class = "darwin";
   user = "newusername";
-  machineModules = [ ../hosts/darwin/newmachine.nix ];
+  machineModules = [ ../../hosts/darwin/newmachine.nix ];
 };
 ```
 
@@ -328,6 +328,12 @@ Import `../../modules/darwin/system` to select the shared macOS preferences,
 power daemon and cleanup scripts, then declare apps and user features in this
 machine file. Bootstrap registers only the minimal `common.nix` import and
 prepares a valid age identity before reporting readiness.
+
+**Pair a Mac with Syncthing**: Macs that enable `modules.programs.syncthing`
+sync `~/wiki`. Run `just syncthing-id` on the new Mac (it writes `syncthingId`
+into its `hosts.nix` entry), commit, `just switch` on each Mac, then add the
+device in the hub's web UI. Devices and folders added in a Mac's web UI are
+removed on the next switch.
 
 **Add a test**: create `tests/unit/<feature>-test.nix` or
 `tests/integration/<feature>-test.nix`; it becomes
@@ -388,8 +394,7 @@ gates the `herdr-app` cask on macOS.
 
 ## Documentation
 
-- **[CLAUDE.md](./CLAUDE.md)** - Architecture and commands, written for Claude Code
-- **[CONTRIBUTING.md](./CONTRIBUTING.md)** - Development workflow and guidelines
+- **[AGENTS.md](./AGENTS.md)** - Conventions for coding agents (CLAUDE.md imports it)
 - **[tests/README.md](./tests/README.md)** - Test contract and helpers
 - **[docs/](./docs/)** - Design notes and plans
 
