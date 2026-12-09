@@ -5,7 +5,7 @@ let
   pluginHelpers = import ../lib/plugin-test-helpers.nix { inherit lib; };
 
   neovimModuleResult = builtins.tryEval (
-    import ../../users/shared/programs/neovim.nix {
+    import ../../modules/home/programs/neovim.nix {
       inherit pkgs lib;
       config.modules.programs.neovim.enable = true;
     }
@@ -22,7 +22,7 @@ let
   ]);
 
   fontsModuleResult = builtins.tryEval (
-    import ../../users/shared/packages/fonts.nix {
+    import ../../modules/home/packages/fonts.nix {
       inherit pkgs lib;
       config.modules.packages.fonts.enable = true;
     }

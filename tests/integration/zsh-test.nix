@@ -1,6 +1,6 @@
 # Zsh Configuration Integration Test
 #
-# Tests the Zsh shell configuration in users/shared/zsh/
+# Tests the Zsh shell configuration in modules/home/zsh/
 # Verifies shell enablement, key aliases, fzf integration, history settings,
 # prompt configuration, direnv integration, and shell functions.
 {
@@ -18,7 +18,7 @@ let
 
   # Import zsh module and extract config body via .content
   # (lib.mkIf true {...}).content unwraps the conditional when enable=true
-  zshModule = import ../../users/shared/programs/zsh {
+  zshModule = import ../../modules/home/programs/zsh {
     inherit
       inputs
       pkgs
@@ -99,7 +99,7 @@ in
     (helpers.assertTest "alias-gl-exists" (hasAlias "gl") "alias 'gl' (git prettylog) should exist")
 
     # Multi-level directory navigation: `cd ...`, `cd ....` etc. are handled
-    # by the cd function override (see users/shared/zsh/functions.nix). The
+    # by the cd function override (see modules/home/zsh/functions.nix). The
     # function preserves the typed form in shell history. Only ".." remains
     # as a plain alias.
     (helpers.assertTest "alias-dot-dot-exists" (hasAlias "..") "alias '..' (cd ..) should exist")

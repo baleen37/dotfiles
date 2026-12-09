@@ -1,56 +1,69 @@
 # Repository Guidelines
 
-## 프로젝트 구조와 모듈 배치
+Nix flakes dotfiles for nix-darwin Macs and standalone Home Manager on Linux,
+assembled with flake-parts. 디렉터리 구조와 사용법은 `README.md`(Architecture,
+Customization)가 기준이다.
 
-시스템 조립은 [mitchellh/nixos-config](https://github.com/mitchellh/nixos-config)의 기기·사용자 OS·Home Manager 분리를 따릅니다. **flake-parts는 유지**하며, 패키지·오버레이 배치는 기존 [Misterio77 standard](https://github.com/Misterio77/nix-starter-configs/tree/main/standard) 방식을 유지합니다.
+## 구조 규칙
 
-- `flake.nix`는 입력과 지원 플랫폼을 선언하고, `flake-modules/`가 flake-parts로 호스트 선언과 출력을 구성합니다. `lib/`에는 시스템 생성과 모듈 탐색 같은 공통 로직을 둡니다.
-- `pkgs/default.nix`는 커스텀 패키지를 정의하고, `flake-modules/packages.nix`가 패키지 출력으로 연결합니다. 사용자에게 설치할 패키지 목록은 `users/shared/packages/`에 둡니다.
-- `overlays/default.nix`는 `additions`, `modifications`, `worktree`를 이름으로 공개합니다. 적용 순서는 이 순서대로 명시하며, `flake-modules/args.nix`에서 개발용 패키지와 시스템 구성에 전달합니다.
-- 호스트별 설정과 기능 선택은 `machines/`, 공유 사용자 설정은 `users/shared/`에 둡니다. `users/shared/programs/`와 `users/shared/packages/`의 `<name>.nix` 또는 `<name>/default.nix`는 자동으로 발견됩니다. 도구별 설정 자산은 해당 프로그램 디렉터리에 함께 둡니다.
-- `lib/mksystem.nix`는 머신 모듈, `users/shared/darwin.nix` 또는 `nixos.nix`, `home-manager.nix`를 조립합니다. macOS 추가 시스템 설정은 `users/shared/darwin/system/`, 사용자 세션 설정은 `darwin/home/`에 둡니다. 개발 도구 공통 선택은 `development.nix`를 명시적으로 import하며 최소 호스트에는 적용하지 않습니다.
-- 운영 스크립트는 `scripts/`, 설계 기록은 `docs/`, 테스트는 `tests/`에 둡니다. 설정 정책과 패키지·의존성 선언은 Nix가 소유하고, 스크립트는 준비·빌드·적용 실행을 담당합니다.
+- 호스트 파일은 `hosts/`, 재사용 모듈은 class별로 `modules/{flake,home,darwin,nixos}/`에
+  둔다(ADR 0007).
+- `modules/flake/`의 모든 `.nix`는 import-tree가 flake-parts 모듈로 불러온다.
+  flake 모듈이 아닌 헬퍼는 `_` 접두 경로(`_mksystem/`)에 둔다.
+- 호스트 선언은 `modules/flake/hosts.nix`의 `dotfiles.hosts` 한 곳뿐이다.
+  호스트를 추가·제거하면 정확한 호스트 목록을 검사하는 `integration-machine-builds`도
+  함께 고친다.
+- `modules/home/{programs,packages}/`의 `<name>.nix`나 `<name>/default.nix`는
+  자동으로 발견된다. 각 모듈은 `options.modules.<category>.<name>.enable`을
+  `lib.mkEnableOption`(기본 false, Git·SSH만 기본 true)으로 선언하고, 모듈이
+  import하는 헬퍼와 설정 자산은 그 모듈 디렉터리 안에 둔다.
+- 기능 선택은 `hosts/darwin/<host>.nix`의 `home-manager.users.${config.dotfiles.user}`
+  아래에서 한다. 개발 호스트와 standalone 프로필이 함께 쓰는 선택은
+  `modules/home/development.nix` 하나에 둔다. `hosts/darwin/common.nix`만 쓰는 호스트에는
+  GUI 앱과 개인 자동화가 없어야 한다.
+- 사용자는 시스템 모듈에서 `config.dotfiles.user`, Home Manager에서 `config.home.username`으로
+  읽고, 플랫폼은 `pkgs.stdenv.hostPlatform.isDarwin`으로 판단한다.
+- 바이너리 캐시는 `modules/cache-config.nix`가 기준이다. `flake.nix`의 `nixConfig`는
+  import할 수 없어 같은 값을 복사해 두며, `unit-cache-config`가 둘의 일치를 검사한다.
+- macOS는 Determinate Nix를 쓴다. `nix.enable`은 꺼져 있고 Nix 설정은
+  `determinateNix.customSettings`로 한다.
 
-`modules/nixos/`와 `modules/home-manager/` 공개 출력은 다른 저장소에서 재사용할 모듈이 실제로 필요할 때 추가합니다. 템플릿과 이름만 맞추기 위한 디렉터리 이동이나 빈 구조는 추가하지 않습니다.
+## 명령
 
-## 빌드·테스트·개발 명령
+최초 설치는 `bash ./bootstrap.sh`, 적용은 `bash ./switch.sh`다. 두 스크립트는 just 없이
+동작하며 호스트는 `hostname -s`로 고른다. switch는 실제 환경을 바꾸므로 검증에는
+`./switch.sh --build`를 쓴다. just는 개발 프로필 적용 후의 새 로그인 셸이나
+`nix develop`에서 쓴다.
 
-Nix flakes와 Git을 준비하고 다음 명령을 사용하세요.
+| 명령                   | 용도                                               |
+| ---------------------- | -------------------------------------------------- |
+| `just check`           | 지원 플랫폼 전체 평가                              |
+| `just test`            | 현재 플랫폼의 unit·integration assertion 빌드      |
+| `just test-containers` | NixOS VM 테스트 (Linux + `/dev/kvm` 전용)          |
+| `just format`          | treefmt (nixfmt, statix, deadnix, shfmt, Prettier) |
+| `just lint`            | pre-commit 전체 훅                                 |
 
-최초 설치는 `bash ./bootstrap.sh`, 첫 적용은 `bash ./switch.sh`로 실행합니다.
-두 스크립트는 just에 의존하지 않습니다. bootstrap 직후 just가 PATH에 있다고 가정하지
-마세요. 개발 프로필 적용 후 새 로그인 셸이나 `nix develop`에서 just를 사용합니다.
+## 테스트
 
-| 명령                                                    | 용도                                   |
-| ------------------------------------------------------- | -------------------------------------- |
-| `nix develop`                                           | 저장소 개발 도구가 포함된 셸 실행      |
-| `just install-hooks`                                    | pre-commit 및 pre-push 훅 설치         |
-| `nix flake check --no-build --all-systems --show-trace` | 지원 플랫폼 전체 평가                  |
-| `just test-build`                                       | 현재 플랫폼의 단위·통합 assertion 빌드 |
-| `./switch.sh --build`                                   | 호스트 설정을 활성화 없이 빌드         |
+테스트는 assertion이 성립할 때만 빌드되는 derivation이다. `tests/unit/`·
+`tests/integration/`의 `<feature>-test.nix`가 자동으로 check가 된다. 테스트를 쓰기 전에
+`tests/README.md`의 "What belongs in a test"를 읽는다. 조용히 깨질 수 있는 값을
+실제 모듈이나 출력에서 검사한다.
 
-`./bootstrap.sh`는 도구와 기존 age identity를 준비하고, `./switch.sh`는 시스템에 설정을 적용합니다. 호스트는 `hostname -s`로 선택하며 호스트 인자와 `--home`은 지원하지 않습니다. NixOS 외 Linux에서는 독립 Home Manager를 자동 선택하며 `HM_USER`로 프로필을 지정합니다. Debian에서는 Home Manager 적용 후 네이티브 원격 접속 설정을 적용합니다. 적용 명령은 실제 사용자 환경을 변경하므로 `./switch.sh --build` 검증과 구분하세요.
+## 커밋과 PR
 
-## 코드 스타일과 이름 규칙
+`feat(darwin): ...`, `fix(ci): ...`, `refactor: ...` 형식으로 한 가지 작업만 담는다.
+PR은 `.github/pull_request_template.md`를 따라 실행한 검증 명령과 결과, 검증 플랫폼을
+적는다.
 
-`.editorconfig`를 따르세요. Nix·셸·YAML·JSON은 공백 2칸, Python은 4칸, justfile 레시피는 공백 4칸을 사용합니다. UTF-8, LF, 파일 끝 개행을 유지하세요.
+## 비밀정보
 
-`just format`은 treefmt를 통해 nixfmt, statix, deadnix, shfmt, Prettier를 실행합니다. `just lint`는 ShellCheck와 bashate를 포함한 pre-commit 검사를 실행합니다. 파일명은 기존의 설명적인 소문자·하이픈 패턴을 따르세요. 공유 구현은 `users/shared/`에, 호스트별 기능 선택은 머신 모듈에 둡니다.
+개인 키와 복호화된 데이터는 저장소와 Nix store 밖에 둔다. `DOTFILES_AGE_KEY_REF`에는
+키가 아니라 1Password 참조를 넣는다. `HM_USER`는 standalone Home Manager 프로필만
+고르고 호스트 사용자는 바꾸지 않는다.
 
-## 테스트 작성 지침
+## Agent skills
 
-테스트는 assertion 성공 시 빌드되는 Nix derivation입니다. `tests/unit/`와 `tests/integration/`에 `<feature>-test.nix`를 추가하고 `tests/lib/test-helpers.nix`의 `assertTest`와 `testSuite`를 활용하세요.
-
-실제 모듈의 동작과 설정 간 불변조건을 검증하세요. 테스트 안에서 정의한 값만 재확인하는 assertion은 피하세요. 상세 계약은 `tests/README.md`를 확인하세요. 수치형 커버리지 기준은 지정되어 있지 않습니다.
-
-`just check`는 전체 플랫폼을 평가만 하고, `just test`는 KVM 유무와 관계없이 현재 플랫폼의 단위·통합 assertion을 실제 빌드합니다. `just test-build`는 `test`의 별칭입니다. VM 테스트는 Linux와 KVM에서 `just test-containers`로 명시적으로 실행합니다.
-
-## 커밋과 Pull Request
-
-최근 이력처럼 `fix(ci): ...`, `feat(darwin): ...`, `chore: ...` 형식을 사용하세요. 변경 목적이 드러나는 짧은 제목을 작성하고 커밋 범위를 한 가지 작업으로 제한하세요.
-
-PR은 `.github/pull_request_template.md`를 따라 요약, 구체적 변경사항, 실행한 검증 명령과 결과, 검증 플랫폼을 기록하세요. 관련 문서를 갱신하고 새로운 의존성은 사전에 논의하세요.
-
-## 비밀정보와 설정
-
-개인 키와 복호화된 데이터는 저장소 및 Nix store 밖에 보관하세요. `DOTFILES_AGE_KEY_REF` 환경 변수에는 키 자체가 아닌 1Password 참조를 전달합니다. 호스트 사용자는 `flake-modules/hosts.nix`에서 선언하며, `HM_USER`는 독립 Home Manager 프로필만 선택합니다.
+- 이슈·스펙 작업 전 `docs/agents/issue-tracker.md`를 읽는다.
+- 이슈 분류 전 `docs/agents/triage-labels.md`를 읽는다.
+- 코드 탐색과 설계 작업 전 `docs/agents/domain.md`를 읽는다.

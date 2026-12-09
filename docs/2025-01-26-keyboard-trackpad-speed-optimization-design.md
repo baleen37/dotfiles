@@ -26,7 +26,7 @@
 
 ### 1. NSGlobalDomain 키보드 및 트랙패드 설정
 
-**파일**: `users/shared/darwin.nix`
+**파일**: `modules/darwin/default.nix`
 **위치**: 75-99 라인 영역 (NSGlobalDomain 섹션)
 
 **추가할 설정**:
@@ -70,7 +70,7 @@ NSGlobalDomain = {
 
 ### 2. activationScripts.configureKeyboard 중복 제거
 
-**파일**: `users/shared/darwin.nix`
+**파일**: `modules/darwin/default.nix`
 **위치**: 179-221 라인 (configureKeyboard 섹션)
 
 **삭제할 코드** (186-188 라인):

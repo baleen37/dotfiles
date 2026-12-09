@@ -3,7 +3,7 @@
 # The Darwin half of this invariant lives in vscode-source-test.nix, which can
 # only run on Darwin because it reads `self.darwinConfigurations`. Platform
 # gating keys off the system the check runs on, so the Linux half has to be its
-# own file: `users/shared/packages/dev.nix` branches on
+# own file: `modules/home/packages/dev.nix` branches on
 # `stdenv.hostPlatform.isDarwin`, and dropping `vscode` from the non-Darwin
 # branch would otherwise be caught by nothing.
 {
@@ -28,7 +28,7 @@ let
     (lib.evalModules {
       modules = [
         homeOptionsModule
-        (import ../../users/shared/packages/dev.nix)
+        (import ../../modules/home/packages/dev.nix)
         { _module.args = { inherit pkgs; }; }
         { config.modules.packages.dev.enable = true; }
       ];

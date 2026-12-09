@@ -1,6 +1,6 @@
 # tests/unit/claude-test.nix
 #
-# Covers the payload users/shared/programs/claude-code.nix deploys into
+# Covers the payload modules/home/programs/claude-code.nix deploys into
 # ~/.claude. The files are read at eval time, so a malformed settings.json or a
 # CLAUDE.md that got truncated fails here rather than at activation.
 {
@@ -12,8 +12,8 @@
 let
   helpers = import ../lib/test-helpers.nix { inherit pkgs lib; };
 
-  claudeDir = ../../users/shared/programs/.config/claude;
-  claudeCodeModule = builtins.readFile ../../users/shared/programs/claude-code.nix;
+  claudeDir = ../../modules/home/programs/.config/claude;
+  claudeCodeModule = builtins.readFile ../../modules/home/programs/claude-code.nix;
 
   settingsPath = claudeDir + "/settings.json";
   settings = builtins.tryEval (builtins.fromJSON (builtins.readFile settingsPath));
@@ -24,7 +24,7 @@ in
   value = helpers.testSuite "claude" [
     (helpers.assertTest "settings-json-parses" (
       settings.success && builtins.attrNames settings.value != [ ]
-    ) "users/shared/programs/.config/claude/settings.json must be non-empty valid JSON")
+    ) "modules/home/programs/.config/claude/settings.json must be non-empty valid JSON")
 
     # A heading means the file survived generation; a stub would fail the length
     # check and a stray plain-text file would fail this one.

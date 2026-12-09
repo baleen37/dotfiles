@@ -13,7 +13,7 @@ let
     inherit pkgs;
     extraSpecialArgs = { inherit inputs; };
     modules = [
-      ../../users/shared/programs/herdr.nix
+      ../../modules/home/programs/herdr.nix
       {
         modules.programs.herdr.enable = true;
         home = {

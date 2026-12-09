@@ -17,7 +17,7 @@
 let
   helpers = import ../lib/test-helpers.nix { inherit pkgs lib; };
 
-  # Evaluate users/shared/packages/dev.nix on its own, the same way
+  # Evaluate modules/home/packages/dev.nix on its own, the same way
   # security-packages-test.nix does, to read the package list it contributes.
   homeOptionsModule = {
     options.home.packages = lib.mkOption {
@@ -30,7 +30,7 @@ let
     (lib.evalModules {
       modules = [
         homeOptionsModule
-        (import ../../users/shared/packages/dev.nix)
+        (import ../../modules/home/packages/dev.nix)
         { _module.args = { inherit pkgs; }; }
         { config.modules.packages.dev.enable = true; }
       ];

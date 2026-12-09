@@ -108,7 +108,7 @@ host_declared() {
 
 ensure_local_host() {
   host_declared && return 0
-  local file=flake-modules/hosts.local.nix
+  local file=modules/flake/hosts.local.nix
   log "Host '$HOST' is not declared; writing $file (gitignored, user: $(id -un))"
   [ ! -e "$file" ] || die "local registry already exists; add this host there explicitly"
   cat > "$file" << EOF
@@ -119,7 +119,7 @@ ensure_local_host() {
     system = "aarch64-darwin";
     class = "darwin";
     user = "$(id -un)";
-    machineModules = [ ../machines/darwin/common.nix ];
+    machineModules = [ ../../hosts/darwin/common.nix ];
   };
 }
 EOF

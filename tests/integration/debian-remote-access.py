@@ -22,7 +22,7 @@ def load(name, path):
     return module
 
 
-installer = load("installer", REPO / "machines/debian/packages.py")
+installer = load("installer", REPO / "hosts/debian/packages.py")
 driver = load("driver", REPO / "scripts/lib/remote_access.py")
 
 
@@ -64,7 +64,7 @@ class DebianRemoteAccessTest(unittest.TestCase):
             state, runtime = root / "state", root / "run"
             state.mkdir(mode=0o700)
             runtime.mkdir(mode=0o700)
-            shutil.copy2(REPO / "machines/remote-access.json", root / "configuration.json")
+            shutil.copy2(REPO / "hosts/remote-access.json", root / "configuration.json")
             identity = state / "age-key.txt"
             subprocess.run(["age-keygen", "-o", str(identity)], capture_output=True, check=True)
             recipient = subprocess.check_output(["age-keygen", "-y", str(identity)], text=True).strip()

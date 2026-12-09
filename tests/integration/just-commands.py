@@ -25,9 +25,9 @@ class JustCommands(unittest.TestCase):
             target = self.repo / name
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(REPO / name, target)
-        (self.repo / "flake-modules").mkdir()
-        (self.repo / ".gitignore").write_text("flake-modules/hosts.local.nix\n")
-        (self.repo / "flake-modules/hosts.local.nix").write_text("personal extension")
+        (self.repo / "modules/flake").mkdir(parents=True)
+        (self.repo / ".gitignore").write_text("modules/flake/hosts.local.nix\n")
+        (self.repo / "modules/flake/hosts.local.nix").write_text("personal extension")
         subprocess.run(["git", "init", "--quiet", str(self.repo)], check=True)
         subprocess.run(["git", "-C", str(self.repo), "add", "."], check=True)
         (self.repo / "new-module.nix").write_text("new untracked module")
@@ -52,7 +52,7 @@ for arg in "$@"; do
       src=${arg#path:}; src=${src%%#*}
       test -f "$src/new-module.nix"
       case "$*" in
-        *checks.*|*"flake check"*) test ! -e "$src/flake-modules/hosts.local.nix" ;;
+        *checks.*|*"flake check"*) test ! -e "$src/modules/flake/hosts.local.nix" ;;
       esac
       printf '%s\\n' "$src" > "$FIXTURE/source"
       ;;

@@ -1,5 +1,5 @@
 # modules-namespace-test.nix
-# Every module lib/home-modules.nix discovers must declare its enable option
+# Every module modules/home/discover.nix discovers must declare its enable option
 # under modules.<category>.<name>.enable, where <name> is its file or directory
 # name. home-manager.nix imports whatever is discovered, so a helper .nix file
 # left in programs/ or packages/, or a module whose option name drifted from
@@ -18,7 +18,7 @@
 
 let
   helpers = import ../lib/test-helpers.nix { inherit pkgs lib; };
-  homeModules = import ../../lib/home-modules.nix { inherit lib; };
+  homeModules = import ../../modules/home/discover.nix { inherit lib; };
 
   declaresEnable =
     category: name: modulePath:
@@ -30,8 +30,6 @@ let
             {
               _module.args = {
                 inherit pkgs inputs;
-                currentSystemUser = "testuser";
-                isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
               };
               _module.check = false;
             }
@@ -46,7 +44,7 @@ let
       name: modulePath:
       lib.nameValuePair "${category}-${name}-has-enable" (
         helpers.assertTest "modules.${category}.${name}.enable" (declaresEnable category name modulePath)
-          "users/shared/${category}/${name} must declare options.modules.${category}.${name}.enable; helper files belong inside the module's own directory"
+          "modules/home/${category}/${name} must declare options.modules.${category}.${name}.enable; helper files belong inside the module's own directory"
       )
     ) homeModules.${category};
 in

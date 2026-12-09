@@ -2,7 +2,7 @@
 # and that URLs/public-keys have valid format.
 #
 # This complements scripts/check-cache-sync.sh (which only covers
-# flake.nix <-> lib/cache-config.nix) by also covering CI yaml.
+# flake.nix <-> modules/cache-config.nix) by also covering CI yaml.
 {
   pkgs,
   lib,
@@ -10,7 +10,7 @@
 }:
 let
   helpers = import ../lib/test-helpers.nix { inherit pkgs lib; };
-  cacheConfig = import ../../lib/cache-config.nix;
+  cacheConfig = import ../../modules/cache-config.nix;
 
   flakeNix = builtins.readFile ../../flake.nix;
   ciYml = builtins.readFile ../../.github/workflows/ci.yml;
@@ -59,7 +59,7 @@ let
       }
       ''
         fixture="$TMPDIR/cache-sync-fixture"
-        mkdir -p "$fixture/lib" "$fixture/scripts"
+        mkdir -p "$fixture/modules" "$fixture/scripts"
         cp ${../../scripts/check-cache-sync.sh} "$fixture/scripts/check-cache-sync.sh"
 
         cat > "$fixture/flake.nix" <<'EOF'
@@ -76,7 +76,7 @@ let
         }
         EOF
 
-        cat > "$fixture/lib/cache-config.nix" <<'EOF'
+        cat > "$fixture/modules/cache-config.nix" <<'EOF'
         {
           substituters = [ "https://expected.example" ];
           trusted-public-keys = [ "expected.example-1:expected" ];
@@ -97,7 +97,7 @@ helpers.testSuite "cache-config" [
   (helpers.assertTest "cache-config-contains-only-public-data" (
     !(builtins.hasAttr "trusted-users" cacheConfig)
     && !(builtins.hasAttr "trusted-substituters" cacheConfig)
-  ) "lib/cache-config.nix must not define daemon privilege policy")
+  ) "modules/cache-config.nix must not define daemon privilege policy")
 
   (helpers.assertTest "flake-nix-uses-literal-nix-config" (
     lib.hasInfix "nixConfig = {" flakeNix && !(lib.hasInfix "nixConfig = import" flakeNix)
@@ -123,27 +123,27 @@ helpers.testSuite "cache-config" [
   cacheSyncStopsAtNixConfig
 
   (helpers.assertTest "flake-nix-has-all-substituters" (containsAll flakeNix subs)
-    "flake.nix nixConfig must contain every substituter from lib/cache-config.nix"
+    "flake.nix nixConfig must contain every substituter from modules/cache-config.nix"
   )
 
   (helpers.assertTest "flake-nix-has-all-keys" (containsAll flakeNix keys)
-    "flake.nix nixConfig must contain every trusted-public-key from lib/cache-config.nix"
+    "flake.nix nixConfig must contain every trusted-public-key from modules/cache-config.nix"
   )
 
   (helpers.assertTest "ci-yml-has-all-substituters" (containsAll ciYml subs)
-    ".github/workflows/ci.yml NIX_CONFIG must contain every substituter from lib/cache-config.nix"
+    ".github/workflows/ci.yml NIX_CONFIG must contain every substituter from modules/cache-config.nix"
   )
 
   (helpers.assertTest "ci-yml-has-all-keys" (containsAll ciYml keys)
-    ".github/workflows/ci.yml NIX_CONFIG must contain every trusted-public-key from lib/cache-config.nix"
+    ".github/workflows/ci.yml NIX_CONFIG must contain every trusted-public-key from modules/cache-config.nix"
   )
 
   (helpers.assertTest "setup-nix-has-all-substituters" (containsAll setupNixYml subs)
-    ".github/actions/setup-nix/action.yml extra-conf must contain every substituter from lib/cache-config.nix"
+    ".github/actions/setup-nix/action.yml extra-conf must contain every substituter from modules/cache-config.nix"
   )
 
   (helpers.assertTest "setup-nix-has-all-keys" (containsAll setupNixYml keys)
-    ".github/actions/setup-nix/action.yml extra-conf must contain every trusted-public-key from lib/cache-config.nix"
+    ".github/actions/setup-nix/action.yml extra-conf must contain every trusted-public-key from modules/cache-config.nix"
   )
 
   # Piping an unpinned install script into nix-env runs whatever that URL

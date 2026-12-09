@@ -19,7 +19,7 @@
   inputs,
   system,
   self,
-  # The flake's own pkgs (flake-modules/args.nix), overlays included, so tests
+  # The flake's own pkgs (modules/flake/args.nix), overlays included, so tests
   # see the same packages the configurations use.
   pkgs,
 }:

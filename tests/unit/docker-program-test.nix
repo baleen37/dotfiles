@@ -16,7 +16,7 @@ let
   hm = inputs.home-manager.lib.homeManagerConfiguration {
     inherit pkgs;
     modules = [
-      ../../users/shared/programs/docker.nix
+      ../../modules/home/programs/docker.nix
       {
         home = {
           username = "testuser";

@@ -12,8 +12,8 @@
 }:
 
 let
-  create = ../../users/shared/programs/.config/claude/setup-worktree.sh;
-  remove = ../../users/shared/programs/.config/claude/remove-worktree.sh;
+  create = ../../modules/home/programs/.config/claude/setup-worktree.sh;
+  remove = ../../modules/home/programs/.config/claude/remove-worktree.sh;
 in
 {
   platforms = [ "any" ];

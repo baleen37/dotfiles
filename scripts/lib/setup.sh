@@ -129,7 +129,7 @@ select_configuration() {
     HOME_ATTR="$SYSTEM_ATTR.config.home-manager.users.\"$current_user\""
     declared=$(nix_cmd eval --json "$FLAKE_REF#$registry" \
       --apply "hosts: builtins.hasAttr \"$HOST\" hosts")
-    [ "$declared" = true ] || die "host '$HOST' is not registered in flake-modules/hosts.nix; register it before running ./bootstrap.sh"
+    [ "$declared" = true ] || die "host '$HOST' is not registered in modules/flake/hosts.nix; register it before running ./bootstrap.sh"
   fi
   configured_user=$(nix_cmd eval --raw "$FLAKE_REF#$HOME_ATTR.home.username")
   [ "$configured_user" = "$current_user" ] || die "configuration belongs to another user: $configured_user"
@@ -143,5 +143,5 @@ secrets_check() {
 
 # Native execution reads code and declarations from this run's fixed source.
 debian_native() {
-  "$SOURCE_DIR/source/machines/debian/apply.sh" "$@"
+  "$SOURCE_DIR/source/hosts/debian/apply.sh" "$@"
 }

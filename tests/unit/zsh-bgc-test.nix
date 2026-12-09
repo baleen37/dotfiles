@@ -11,7 +11,7 @@ let
   helpers = import ../lib/test-helpers.nix { inherit pkgs lib; };
   mockConfig = import ../lib/mock-config.nix { inherit pkgs lib; };
 
-  zshModule = import ../../users/shared/programs/zsh {
+  zshModule = import ../../modules/home/programs/zsh {
     inherit inputs pkgs lib;
     isDarwin = true;
     config = mockConfig.mkEmptyConfig // {

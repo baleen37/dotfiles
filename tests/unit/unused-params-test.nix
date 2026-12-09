@@ -16,8 +16,8 @@
 let
   helpers = import ../lib/test-helpers.nix { inherit pkgs lib; };
 
-  gitNixFn = import ../../users/shared/programs/git.nix;
-  vimNixFn = import ../../users/shared/programs/vim.nix;
+  gitNixFn = import ../../modules/home/programs/git.nix;
+  vimNixFn = import ../../modules/home/programs/vim.nix;
 
   gitArgs = builtins.functionArgs gitNixFn;
   vimArgs = builtins.functionArgs vimNixFn;

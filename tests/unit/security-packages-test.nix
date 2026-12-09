@@ -17,7 +17,7 @@ let
   helpers = import ../lib/test-helpers.nix { inherit pkgs lib; };
 
   # Inspect each category package module directly to collect its package list.
-  # Each module under users/shared/packages/ exposes `modules.packages.<cat>.enable`
+  # Each module under modules/home/packages/ exposes `modules.packages.<cat>.enable`
   # (default false) and emits `home.packages` via `config = lib.mkIf cfg.enable {...}`.
   # We invoke the body with the option explicitly enabled to extract the contributed package list.
   categoryModules = [
@@ -47,7 +47,7 @@ let
     (lib.evalModules {
       modules = [
         homeOptionsModule
-        (import (../../users/shared/packages + "/${name}.nix"))
+        (import (../../modules/home/packages + "/${name}.nix"))
         { _module.args = { inherit pkgs; }; }
         # Explicitly enable the module (default=false since myHome→modules rename)
         { config.modules.packages.${name}.enable = true; }

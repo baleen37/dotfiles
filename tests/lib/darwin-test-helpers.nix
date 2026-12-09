@@ -1,6 +1,6 @@
 # tests/lib/darwin-test-helpers.nix
 #
-# Assertions over `system.defaults` in users/shared/darwin/system/default.nix.
+# Assertions over `system.defaults` in modules/darwin/system/default.nix.
 #
 # Settings are declared as attribute sets keyed by the real macOS preference
 # key, so the test name is derived from the key rather than tracked alongside it.
@@ -98,7 +98,7 @@ in
     expectedUser: darwinConfig:
     helpers.assertTest "system-primary-user" (
       darwinConfig.system.primaryUser == expectedUser
-    ) "system.primaryUser should follow currentSystemUser (${expectedUser})";
+    ) "system.primaryUser should follow dotfiles.user (${expectedUser})";
 
   assertDocumentationDisabled =
     darwinConfig:

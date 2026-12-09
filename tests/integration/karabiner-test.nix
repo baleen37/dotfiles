@@ -1,6 +1,6 @@
 # tests/integration/karabiner-test.nix
 # Karabiner-Elements configuration integration tests
-# Validates the Nix-generated karabiner.json (see users/shared/karabiner.nix)
+# Validates the Nix-generated karabiner.json (see modules/home/karabiner.nix)
 {
   lib,
   pkgs,
@@ -11,7 +11,7 @@ let
   helpers = import ../lib/test-helpers.nix { inherit pkgs lib; };
 
   # Import karabiner module (options/config-wrapped) and extract config body
-  karabinerRaw = import ../../users/shared/programs/karabiner.nix {
+  karabinerRaw = import ../../modules/home/programs/karabiner.nix {
     inherit pkgs lib;
     config = {
       modules.programs.karabiner.enable = true;

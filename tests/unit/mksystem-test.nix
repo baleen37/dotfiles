@@ -1,6 +1,6 @@
 # tests/unit/mksystem-test.nix
 #
-# Guards the parts of lib/mksystem.nix that a reader cannot verify from the
+# Guards the parts of modules/flake/_mksystem/default.nix that a reader cannot verify from the
 # source alone: what the module list actually resolves to after the NixOS /
 # nix-darwin module system has merged everything.
 #
@@ -16,7 +16,7 @@
 
 let
   helpers = import ../lib/test-helpers.nix { inherit pkgs lib; };
-  cacheConfig = import ../../lib/cache-config.nix;
+  cacheConfig = import ../../modules/cache-config.nix;
   nixos = (import ../lib/nixos-fixture.nix { inherit inputs self; }).config;
   trustedUsers = nixos.nix.settings.trusted-users;
   trustedSubs = nixos.nix.settings.trusted-substituters;
@@ -63,6 +63,6 @@ in
     # rebuilds the world.
     (helpers.assertTest "cache-substituters-are-trusted" (lib.all (url: lib.elem url trustedSubs)
       cacheConfig.substituters
-    ) "every substituter from lib/cache-config.nix must also be a trusted-substituter")
+    ) "every substituter from modules/cache-config.nix must also be a trusted-substituter")
   ];
 }
