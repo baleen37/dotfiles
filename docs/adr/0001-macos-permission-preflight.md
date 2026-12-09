@@ -1,6 +1,6 @@
 # ADR 0001: macOS 권한을 설치 전에 점검한다
 
-- 상태: 채택
+- 상태: 대체됨: [ADR 0008](0008-makefile-entrypoint-without-switch-preflight.md)
 - 날짜: 2026-11-07
 - 결정·운영 책임자: dotfiles 관리자
 

@@ -125,8 +125,20 @@ in
 
       # Skip compaudit security checks for 40x faster startup (2.3s -> 0.06s)
       # Safe in Nix environment where all paths are immutable
+      # -C never rescans fpath once a dump exists, so name the dump after the
+      # profile's store path: a switch that changes packages starts a new dump.
       enableCompletion = true;
-      completionInit = "autoload -Uz compinit && compinit -C";
+      completionInit = ''
+        autoload -Uz compinit
+        _zcompdump=${config.home.profileDirectory}
+        _zcompdump=''${XDG_CACHE_HOME:-$HOME/.cache}/zsh/zcompdump-''${_zcompdump:A:t}
+        if [[ ! -f $_zcompdump ]]; then
+          mkdir -p ''${_zcompdump:h}
+          rm -f ''${_zcompdump:h}/zcompdump-*(N)
+        fi
+        compinit -C -d $_zcompdump
+        unset _zcompdump
+      '';
 
       shellAliases = {
         vi = "nvim";

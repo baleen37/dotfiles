@@ -1,6 +1,6 @@
 # ADR 0006: 하나의 설정 소스로 Debian 사용자 환경과 네이티브 서비스를 순차 적용한다
 
-- 상태: 채택
+- 상태: 대체됨: [ADR 0008](0008-makefile-entrypoint-without-switch-preflight.md)
 - 날짜: 2026-11-15
 - 대체 범위: ADR 0004의 Debian 분기·검증 계약. 기존 CLI 인자 제한과 identity 필수 정책은 유지한다.
 

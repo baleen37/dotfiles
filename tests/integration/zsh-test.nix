@@ -29,6 +29,7 @@ let
       modules.programs.zsh.enable = true;
       home = {
         homeDirectory = "/home/testuser";
+        profileDirectory = "/home/testuser/.nix-profile";
       };
     };
   };
@@ -73,9 +74,13 @@ in
     (helpers.assertTest "zsh-completion-enabled" zshSettings.enableCompletion
       "zsh completion should be enabled"
     )
-    (helpers.assertTest "zsh-fast-completion" (
-      zshSettings.completionInit == "autoload -Uz compinit && compinit -C"
-    ) "zsh should use fast completion (compinit -C)")
+    (helpers.assertTest "zsh-fast-completion" (lib.hasInfix "compinit -C -d" zshSettings.completionInit)
+      "zsh should use fast completion (compinit -C)"
+    )
+    (helpers.assertTest "zsh-compdump-keyed-on-profile" (
+      lib.hasInfix "_zcompdump=/home/testuser/.nix-profile\n" zshSettings.completionInit
+      && lib.hasInfix "zcompdump-\${_zcompdump:A:t}" zshSettings.completionInit
+    ) "compinit dump should be named after the profile store path, or new completions never load")
 
     # AI CLI shortcuts (cc, co)
     (helpers.assertTest "function-cc-exists" (initContentHas "cc()") "cc() function should exist")

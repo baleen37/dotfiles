@@ -87,7 +87,7 @@ in
       type = lib.types.package;
       readOnly = true;
       default = preflight;
-      description = "Public readiness check used by bootstrap.sh and switch.sh; never prints secrets.";
+      description = "Public readiness check used by bootstrap.sh; never prints secrets.";
     };
   };
 

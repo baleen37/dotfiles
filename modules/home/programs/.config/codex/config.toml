@@ -39,6 +39,7 @@ trust_level = "trusted"
 "gpt-5.2-codex" = "gpt-5.3-codex"
 
 [tui]
+alternate_screen = "always"
 status_line = [
     "model-with-reasoning",
     "current-dir",

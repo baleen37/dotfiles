@@ -31,18 +31,20 @@ Customization)가 기준이다.
 
 ## 명령
 
-최초 설치는 `bash ./bootstrap.sh`, 적용은 `bash ./switch.sh`다. 두 스크립트는 just 없이
-동작하며 호스트는 `hostname -s`로 고른다. switch는 실제 환경을 바꾸므로 검증에는
-`./switch.sh --build`를 쓴다. just는 개발 프로필 적용 후의 새 로그인 셸이나
-`nix develop`에서 쓴다.
+명령은 `Makefile`로 실행한다. 최초 설치는 `make bootstrap`, 적용은 `make switch`다.
+호스트는 `hostname -s`로 고르고 `modules/flake/hosts.nix`에 선언돼 있어야 한다.
+flake는 Git 체크아웃 그대로라서 새 파일은 `git add`해야 Nix가 본다. switch는 실제
+환경을 바꾸므로 검증에는 `make build`를 쓴다. macOS의 make는 GNU Make 3.81이므로
+레시피는 한 줄로 두고, 사전 검사나 분기 로직을 Makefile에 다시 쌓지 않는다.
+`make`가 없는 최소 Debian에서는 `bash ./bootstrap.sh`를 직접 실행한다.
 
 | 명령                   | 용도                                               |
 | ---------------------- | -------------------------------------------------- |
-| `just check`           | 지원 플랫폼 전체 평가                              |
-| `just test`            | 현재 플랫폼의 unit·integration assertion 빌드      |
-| `just test-containers` | NixOS VM 테스트 (Linux + `/dev/kvm` 전용)          |
-| `just format`          | treefmt (nixfmt, statix, deadnix, shfmt, Prettier) |
-| `just lint`            | pre-commit 전체 훅                                 |
+| `make check`           | 지원 플랫폼 전체 평가                              |
+| `make test`            | 현재 플랫폼의 unit·integration assertion 빌드      |
+| `make test-containers` | NixOS VM 테스트 (Linux + `/dev/kvm` 전용)          |
+| `make format`          | treefmt (nixfmt, statix, deadnix, shfmt, Prettier) |
+| `make lint`            | pre-commit 전체 훅                                 |
 
 ## 테스트
 
