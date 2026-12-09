@@ -34,7 +34,7 @@ jobs:
             check-name: Darwin aarch64-darwin
             os: macos-15
             arch: aarch64
-            closure-attr: .#darwinConfigurations.macbook-pro.system
+            closure-attr: .#darwinConfigurations.baleens-MacBook-Pro.system
           - name: Linux Home Manager x86_64-linux
             # Preserve existing required-check names in branch protection.
             check-name: NixOS x86_64-linux

@@ -33,11 +33,8 @@ let
   nixosNames = builtins.attrNames nixosHosts;
 
   expectedDarwin = [
-    "baleen-m2-pro"
-    "baleen-macbook"
     "baleens-MacBook-Pro"
     "kakaostyle-jito"
-    "macbook-pro"
   ];
   expectedNixos = [ ];
   hostsAreDeclared = darwinNames == expectedDarwin && nixosNames == expectedNixos;
@@ -46,11 +43,8 @@ let
   nixosUsers = lib.mapAttrs (_: host: builtins.attrNames host.config.home-manager.users) nixosHosts;
 
   expectedDarwinUsers = {
-    baleen-m2-pro = [ "baleen" ];
-    baleen-macbook = [ "baleen" ];
     baleens-MacBook-Pro = [ "baleen" ];
     kakaostyle-jito = [ "jito.hello" ];
-    macbook-pro = [ "baleen" ];
   };
   expectedNixosUsers = { };
 

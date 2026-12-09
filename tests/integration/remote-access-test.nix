@@ -31,8 +31,7 @@ assert lib.all
     && !(lib.hasInfix "dotfiles-remote-configure" c.security.sudo.extraConfig)
   )
   [
-    "macbook-pro"
-    "baleen-macbook"
+    "baleens-MacBook-Pro"
     "kakaostyle-jito"
   ];
 pkgs.runCommand "remote-access-integration"

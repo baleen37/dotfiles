@@ -13,7 +13,7 @@
 let
   helpers = import ../lib/test-helpers.nix { inherit pkgs lib; };
   cacheConfig = import ../../modules/cache-config.nix;
-  darwin = self.darwinConfigurations.macbook-pro.config;
+  darwin = self.darwinConfigurations.baleens-MacBook-Pro.config;
 
   determinate = darwin.determinateNix;
   gcStrategy = determinate.determinateNixd.garbageCollector.strategy;

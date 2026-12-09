@@ -31,7 +31,7 @@ let
   homeModules = import ../../modules/home/discover.nix { inherit lib; };
 
   hmUsers = host: builtins.attrValues host.config.home-manager.users;
-  darwinUsers = hmUsers inputs.self.darwinConfigurations.macbook-pro;
+  darwinUsers = hmUsers inputs.self.darwinConfigurations.baleens-MacBook-Pro;
   linuxUsers = [ inputs.self.homeConfigurations.baleen-linux.config ];
 
   # attrNames is sorted, so this compares the declared module set exactly.
@@ -100,12 +100,12 @@ in
     ) "home-manager.nix must not set modules.*; each module's enable default owns the decision")
 
     (helpers.assertTest "darwin-imports-every-program" (importsEveryModule "programs" darwinUsers)
-      "macbook-pro Home Manager config must declare exactly the modules under modules/home/programs"
+      "baleens-MacBook-Pro Home Manager config must declare exactly the modules under modules/home/programs"
     )
 
     (helpers.assertTest "darwin-imports-every-package-category"
       (importsEveryModule "packages" darwinUsers)
-      "macbook-pro Home Manager config must declare exactly the modules under modules/home/packages"
+      "baleens-MacBook-Pro Home Manager config must declare exactly the modules under modules/home/packages"
     )
 
     (helpers.assertTest "linux-imports-every-program" (importsEveryModule "programs" linuxUsers)

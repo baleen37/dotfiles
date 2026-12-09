@@ -104,10 +104,10 @@ existing policies. See [ADR 0003](docs/adr/0003-passwordless-repeat-bootstrap-an
 
 ### Hosts and profiles
 
-| Output                                    | Names                                                               |
-| ----------------------------------------- | ------------------------------------------------------------------- |
-| `darwinConfigurations` (`aarch64-darwin`) | `macbook-pro`, `baleen-macbook`, `baleen-m2-pro`, `kakaostyle-jito` |
-| `homeConfigurations`                      | `baleen`, `jito.hello`, `testuser`, `baleen-linux`                  |
+| Output                                    | Names                                              |
+| ----------------------------------------- | -------------------------------------------------- |
+| `darwinConfigurations` (`aarch64-darwin`) | `baleens-MacBook-Pro`, `kakaostyle-jito`           |
+| `homeConfigurations`                      | `baleen`, `jito.hello`, `testuser`, `baleen-linux` |
 
 Host users are declared in `modules/flake/hosts.nix`. `HM_USER` selects only a
 standalone Home Manager output; it does not change a host's system user.
@@ -210,7 +210,6 @@ dotfiles/
 │   ├── darwin/
 │   │   ├── common.nix         # Minimal shared system and 1Password downgrade guard
 │   │   ├── macbook-pro.nix    # Per-host apps and user features
-│   │   ├── baleen-macbook.nix
 │   │   └── kakaostyle-jito.nix
 │   ├── debian/            # Native Debian preparation and service application
 │   └── windows/           # winget configuration for the Windows side (not Nix)

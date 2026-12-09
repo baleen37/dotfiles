@@ -24,7 +24,7 @@ let
     }).config;
   home = minimal.home-manager.users.probe;
   disabled =
-    (self.darwinConfigurations.macbook-pro.extendModules {
+    (self.darwinConfigurations.baleens-MacBook-Pro.extendModules {
       modules = [
         ({ lib, ... }: {
           home-manager.users.baleen.modules = {
@@ -41,15 +41,17 @@ let
     }).config;
   disabledHome = disabled.home-manager.users.baleen;
   withoutApps =
-    (self.darwinConfigurations.macbook-pro.extendModules {
+    (self.darwinConfigurations.baleens-MacBook-Pro.extendModules {
       modules = [ { homebrew.casks = lib.mkForce [ ]; } ];
     }).config;
   withoutRaycast =
-    (self.darwinConfigurations.macbook-pro.extendModules {
+    (self.darwinConfigurations.baleens-MacBook-Pro.extendModules {
       modules = [
         {
           homebrew.casks = lib.mkForce (
-            builtins.filter (c: c.name != "raycast") self.darwinConfigurations.macbook-pro.config.homebrew.casks
+            builtins.filter (
+              c: c.name != "raycast"
+            ) self.darwinConfigurations.baleens-MacBook-Pro.config.homebrew.casks
           );
         }
       ];
@@ -107,16 +109,16 @@ in
       withoutRaycast.home-manager.users.baleen.modules.programs.karabiner.enable
       && lib.any (c: c.name == "karabiner-elements") withoutRaycast.homebrew.casks
       && !launchesRaycast withoutRaycast
-      && launchesRaycast self.darwinConfigurations.macbook-pro.config
+      && launchesRaycast self.darwinConfigurations.baleens-MacBook-Pro.config
     ) "removing Raycast must remove its Cmd+Space mapping while preserving Karabiner")
     (helpers.assertTest "host-isolation" (
       !(disabledHome.home.file ? ".terraformrc")
       && !(disabledHome.home.activation ? terraformPluginCache)
-      && self.darwinConfigurations.baleen-macbook.config.home-manager.users.baleen.modules.programs.hammerspoon.enable
-      && self.darwinConfigurations.baleen-macbook.config.home-manager.users.baleen.home.file
+      && self.darwinConfigurations.kakaostyle-jito.config.home-manager.users."jito.hello".modules.programs.hammerspoon.enable
+      && self.darwinConfigurations.kakaostyle-jito.config.home-manager.users."jito.hello".home.file
         ? ".terraformrc"
       && self.homeConfigurations.baleen.config.home.file ? ".terraformrc"
-      && self.darwinConfigurations.baleen-macbook.config.homebrew.casks != [ ]
+      && self.darwinConfigurations.kakaostyle-jito.config.homebrew.casks != [ ]
     ) "disabling a shared development feature must remove its effects only on the selected host")
   ];
 }
