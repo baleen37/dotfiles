@@ -66,9 +66,6 @@ RustDesk의 설정용 사용자 `--server`가 준비된 데스크톱 세션이 �
 화면 없는 Debian에서 systemd 서비스가 실행 중인 것만으로 화면 제어 준비가 끝난 것은
 아니다. 이 경우 자동으로 GUI·가상 디스플레이를 설치하지 않고 실패를 반환한다.
 
-실제 Debian 12·13 ARM64의 서비스·권한 검증 결과는
-[네이티브 검증 기록](../../docs/notes/2026-11-09-debian-native-verification.md)에 있다.
-
 ## ~/wiki 동기화
 
 switch는 Syncthing으로 `~/wiki`를 허브(`hosts/syncthing.json`)와만 공유하고, 마지막에
