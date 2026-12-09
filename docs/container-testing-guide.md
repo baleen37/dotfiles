@@ -40,7 +40,7 @@ files. The `all-assertions` aggregate excludes VM checks. See
 
 VM users are explicit declarations in the fixtures, such as `testuser` in
 `basic-system.nix`; changing the shell's `USER` does not select a real deployment
-user. Real system users come from the typed registry in `flake-modules/hosts.nix`.
+user. Real system users come from the typed registry in `modules/flake/hosts.nix`.
 Do not introduce environment-dependent Nix evaluation for test users.
 
 ## Adding and diagnosing tests

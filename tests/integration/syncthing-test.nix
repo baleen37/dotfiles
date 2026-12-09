@@ -1,7 +1,7 @@
 # tests/integration/syncthing-test.nix
 #
 # Every Mac runs Syncthing and knows every host that declares a `syncthingId`
-# in flake-modules/hosts.nix as a peer. The wiring goes hosts.nix ->
+# in modules/flake/hosts.nix as a peer. The wiring goes hosts.nix ->
 # systems.nix -> the Home Manager module, so a break anywhere only shows up as
 # a Mac that silently stops syncing ~/wiki.
 {
@@ -33,7 +33,7 @@ in
     (helpers.assertTest "macs-use-shared-wiki-policy" (lib.all (
       name:
       let
-        declared = (lib.importJSON ../../machines/syncthing.json).wiki;
+        declared = (lib.importJSON ../../hosts/syncthing.json).wiki;
         actual = (syncthingOf name).settings.folders.wiki;
       in
       actual.path == declared.path && actual.ignorePatterns == declared.ignorePatterns

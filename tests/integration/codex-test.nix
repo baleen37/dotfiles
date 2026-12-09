@@ -14,7 +14,7 @@ let
   homeConfig = inputs.home-manager.lib.homeManagerConfiguration {
     inherit pkgs;
     modules = [
-      ../../users/shared/programs/codex.nix
+      ../../modules/home/programs/codex.nix
       {
         modules.programs.codex.enable = true;
         home = {
@@ -29,7 +29,7 @@ let
   inherit (homeConfig) config;
 in
 {
-  codex-package-not-from-nixpkgs =
-    helpers.assertTest "codex-package-not-from-nixpkgs" (!(builtins.elem pkgs.codex config.home.packages))
-      "Codex is installed from npm, not through Home Manager";
+  codex-package-not-from-nixpkgs = helpers.assertTest "codex-package-not-from-nixpkgs" (
+    !(builtins.elem pkgs.codex config.home.packages)
+  ) "Codex is installed from npm, not through Home Manager";
 }

@@ -107,8 +107,8 @@ what failure it would have caught.
 
 Worth asserting:
 
-- a value that must agree in two places — `lib/cache-config.nix` versus
-  `flake.nix` and the CI workflow, or `lib/user-info.nix` versus `programs.git`;
+- a value that must agree in two places — `modules/cache-config.nix` versus
+  `flake.nix` and the CI workflow, or the git email across every host;
 - something that evaluates fine but never runs, such as a
   `system.activationScripts` segment nix-darwin does not splice in;
 - a setting whose loss you would not notice until much later, such as
@@ -122,7 +122,7 @@ Not worth asserting:
 - values defined inside the test itself. `let xs = [ "a" ]; in builtins.elem "a" xs`
   passes forever and covers nothing;
 - that a helper is a function, or that an attribute the test just wrote exists;
-- restating a literal from the source. `user-info.email == "..."` only asserts
+- restating a literal from the source. `programs.git.settings.user.email == "..."` only asserts
   that someone copied the string twice;
 - `tryEval` on a lazy attribute set — it succeeds without evaluating anything
   meaningful, so `result.success` is close to always true;

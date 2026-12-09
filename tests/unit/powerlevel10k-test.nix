@@ -13,7 +13,7 @@ let
   helpers = import ../lib/test-helpers.nix { inherit pkgs lib; };
   mockConfig = import ../lib/mock-config.nix { inherit pkgs lib; };
 
-  p10kModule = import ../../users/shared/programs/powerlevel10k.nix {
+  p10kModule = import ../../modules/home/programs/powerlevel10k.nix {
     inherit pkgs lib;
     config = mockConfig.mkEmptyConfig // {
       modules.programs.powerlevel10k.enable = true;

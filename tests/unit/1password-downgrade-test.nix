@@ -1,6 +1,6 @@
 { pkgs, lib, ... }:
 let
-  common = import ../../machines/darwin/common.nix {
+  common = import ../../hosts/darwin/common.nix {
     inherit pkgs lib;
     config.programs._1password-gui = {
       enable = true;

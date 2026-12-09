@@ -18,10 +18,10 @@ class DebianStages(unittest.TestCase):
         self.directory = tempfile.TemporaryDirectory()
         self.addCleanup(self.directory.cleanup)
         self.root = Path(self.directory.name)
-        for name in ("machines/debian", "scripts/lib", "secrets", "bin", "home"):
+        for name in ("hosts/debian", "scripts/lib", "secrets", "bin", "home"):
             (self.root / name).mkdir(parents=True)
-        for name in ("machines/debian/apply.py", "machines/debian/apply.sh",
-                     "machines/debian/packages.py", "machines/debian/syncthing.py", "machines/syncthing.json",
+        for name in ("hosts/debian/apply.py", "hosts/debian/apply.sh",
+                     "hosts/debian/packages.py", "hosts/debian/syncthing.py", "hosts/syncthing.json",
                      "scripts/lib/identity.py"):
             shutil.copy2(REPO / name, self.root / name)
         self.key = self.root / "home/.config/sops/age/keys.txt"
@@ -33,8 +33,8 @@ class DebianStages(unittest.TestCase):
             input='{"rustdesk-password":"synthetic-password"}', text=True, capture_output=True, check=True,
         ).stdout
         (self.root / "secrets/remote-access.json").write_text(encrypted)
-        config = json.loads((REPO / "machines/remote-access.json").read_text())
-        self.policy = self.root / "machines/remote-access.json"
+        config = json.loads((REPO / "hosts/remote-access.json").read_text())
+        self.policy = self.root / "hosts/remote-access.json"
         self.policy.write_text(json.dumps(config))
         self.env = dict(os.environ, HOME=str(self.root / "home"), SOPS_AGE_KEY_FILE=str(self.key),
                         PATH=f"{self.root / 'bin'}:{os.environ['PATH']}", FIXTURE=str(self.root))
@@ -81,7 +81,7 @@ case "$1" in
  *) exit 1 ;;
 esac''')
         # Use a synthetic OS declaration while executing the real installer CLI.
-        source = self.root / "machines/debian/packages.py"
+        source = self.root / "hosts/debian/packages.py"
         (self.root / "os-release").write_text("ID=debian\nVERSION_CODENAME=bookworm\n")
         source.chmod(source.stat().st_mode | 0o200)
         source.write_text(source.read_text().replace('/etc/os-release', str(self.root / 'os-release')))
@@ -99,7 +99,7 @@ esac''')
         target.chmod(0o755)
 
     def cli(self, *args, success=True):
-        result = subprocess.run(["bash", str(self.root / "machines/debian/apply.sh"), *args],
+        result = subprocess.run(["bash", str(self.root / "hosts/debian/apply.sh"), *args],
                                 env=self.env, capture_output=True, text=True)
         self.assertEqual(result.returncode == 0, success, result.stdout + result.stderr)
         return result
@@ -120,13 +120,13 @@ esac''')
         try:
             return self.cli("bootstrap", success=success)
         finally:
-            self.policy.write_text((REPO / "machines/remote-access.json").read_text())
+            self.policy.write_text((REPO / "hosts/remote-access.json").read_text())
 
     def test_build_needs_no_key_and_changes_nothing(self):
         self.cli("switch", "--build")
         self.assertFalse((self.root / "calls").exists())
         self.assertFalse(self.key.exists())
-        self.assertFalse((self.root / "machines/debian/__pycache__").exists())
+        self.assertFalse((self.root / "hosts/debian/__pycache__").exists())
         config = json.loads(self.policy.read_text())
         config["debian"]["assets"]["amd64"]["sops"]["sha256"] = "bad"
         self.policy.write_text(json.dumps(config))
@@ -152,7 +152,7 @@ esac''')
         self.assertFalse((self.root / "remote-debian-enroll").exists())
         calls = (self.root / "calls").read_text()
         self.assertNotIn("apt-get", calls)
-        hub = json.loads((REPO / "machines/syncthing.json").read_text())["hub"]
+        hub = json.loads((REPO / "hosts/syncthing.json").read_text())["hub"]
         self.assertIn("enable --now syncthing@", calls)
         self.assertIn("folders add --id wiki", calls)
         for device in hub.values():

@@ -14,7 +14,7 @@
 }:
 
 let
-  hook = ../../users/shared/programs/.config/claude/setup-worktree.sh;
+  hook = ../../modules/home/programs/.config/claude/setup-worktree.sh;
   worktreePackage = pkgs.worktree;
 in
 {

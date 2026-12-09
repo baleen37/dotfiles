@@ -8,13 +8,13 @@
 
 let
   helpers = import ../lib/test-helpers.nix { inherit pkgs lib; };
-  scriptPath = ../../users/shared/darwin/home/vscode-launchservices.sh;
+  scriptPath = ../../modules/home/darwin/vscode-launchservices.sh;
   scriptExists = builtins.pathExists scriptPath;
 
   behaviorTest =
     if !scriptExists then
       helpers.assertTest "vscode-launchservices-script-exists" false
-        "users/shared/darwin/home/vscode-launchservices.sh must exist"
+        "modules/home/darwin/vscode-launchservices.sh must exist"
     else
       pkgs.runCommand "test-vscode-launchservices-behavior"
         {

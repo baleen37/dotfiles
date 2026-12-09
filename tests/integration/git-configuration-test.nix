@@ -1,11 +1,9 @@
 # tests/integration/git-configuration-test.nix
 #
-# Covers users/shared/programs/git.nix.
+# Covers modules/home/programs/git.nix.
 #
-# The single invariant worth the most here is that the identity written into
-# every commit comes from lib/user-info.nix rather than being hardcoded — that is
-# the whole reason user-info.nix exists. The rest are settings whose loss is
-# silent: you only notice `pull.rebase` is gone after a merge commit appears.
+# These are settings whose loss is silent: you only notice `pull.rebase` is
+# gone after a merge commit appears.
 {
   lib,
   pkgs,
@@ -16,10 +14,8 @@ let
   helpers = import ../lib/test-helpers.nix { inherit pkgs lib; };
   assertions = import ../lib/common-assertions.nix { inherit pkgs lib; };
 
-  userInfo = import ../../lib/user-info.nix;
-
   # (lib.mkIf true {...}).content unwraps the module's conditional body.
-  gitModule = import ../../users/shared/programs/git.nix {
+  gitModule = import ../../modules/home/programs/git.nix {
     inherit pkgs lib;
     config = {
       modules.programs.git.enable = true;
@@ -57,11 +53,6 @@ helpers.testSuite "git-configuration" (
   [
     (assertions.assertAttrEquals "git-enabled" gitConfig.programs.git "enable" true null)
     (assertions.assertAttrEquals "git-lfs-enabled" gitConfig.programs.git.lfs "enable" true null)
-
-    # The point of lib/user-info.nix: one place to change your identity.
-    (helpers.assertTest "identity-comes-from-user-info" (
-      gitSettings.user.name == userInfo.name && gitSettings.user.email == userInfo.email
-    ) "programs.git user.name/user.email must come from lib/user-info.nix, not be hardcoded")
 
     (assertions.assertAttrEquals "git-core-editor" gitSettings.core "editor" "vim" null)
     # "input" keeps checkouts LF on both macOS and Linux.

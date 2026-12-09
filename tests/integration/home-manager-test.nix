@@ -1,10 +1,11 @@
 # tests/integration/home-manager-test.nix
 #
-# Covers users/shared/home-manager.nix, the entry point every host shares.
+# Covers modules/home/default.nix, the entry point every host shares.
 #
-# Identity settings are read from a raw import of the file. Module wiring is
-# read from the merged configuration of real hosts: home-manager.nix imports
-# whatever lib/home-modules.nix discovers and sets no enable flags, so the
+# Settings the entry point owns are read from a raw import of the file;
+# identity and module wiring are read from the merged configuration of real
+# outputs: home-manager.nix imports
+# whatever modules/home/discover.nix discovers and sets no enable flags, so the
 # merged config is the only place a module that failed to load, or one turned
 # off by a stray definition, shows up.
 {
@@ -18,22 +19,16 @@ let
   inherit (pkgs) lib;
   helpers = import ../lib/test-helpers.nix { inherit pkgs lib; };
 
-  mkConfig =
-    user:
-    import ../../users/shared/home-manager.nix {
-      inherit pkgs lib inputs;
-      config = { };
-      currentSystemUser = user;
-      isDarwin = true;
-    };
+  hmConfig = import ../../modules/home/default.nix {
+    inherit pkgs lib inputs;
+    config = { };
+  };
 
-  hmConfig = mkConfig "baleen";
-  hmConfigJito = mkConfig "jito.hello";
+  jitoHome =
+    inputs.self.darwinConfigurations.kakaostyle-jito.config.home-manager.users."jito.hello".home;
+  linuxHome = inputs.self.homeConfigurations.baleen-linux.config.home;
 
-  homeDirBaleen = hmConfig.home.homeDirectory;
-  homeDirJito = hmConfigJito.home.homeDirectory;
-
-  homeModules = import ../../lib/home-modules.nix { inherit lib; };
+  homeModules = import ../../modules/home/discover.nix { inherit lib; };
 
   hmUsers = host: builtins.attrValues host.config.home-manager.users;
   darwinUsers = hmUsers inputs.self.darwinConfigurations.macbook-pro;
@@ -47,17 +42,28 @@ let
       u: builtins.attrNames u.modules.${category} == builtins.attrNames homeModules.${category}
     ) users;
 
-  # Check that the shared selection reaches real outputs; optional categories
-  # added for one platform must not become mandatory on every other platform.
-  development = (import ../../users/shared/development.nix { }).modules;
+  # Check that the shared selection reaches real outputs. The profile is
+  # evaluated for each output's own platform, since it selects macOS-only
+  # tools on Darwin and Chrome on x86_64-linux only.
+  development =
+    platform:
+    (import ../../modules/home/development.nix {
+      inherit lib;
+      pkgs = inputs.nixpkgs.legacyPackages.${platform};
+    }).modules;
   enablesDevelopment =
-    users:
+    platform: users:
+    let
+      selected = development platform;
+    in
     lib.all (
       u:
       lib.all
         (
           category:
-          lib.all (name: u.modules.${category}.${name}.enable) (builtins.attrNames development.${category})
+          lib.all (name: u.modules.${category}.${name}.enable == selected.${category}.${name}.enable) (
+            builtins.attrNames selected.${category}
+          )
         )
         [
           "programs"
@@ -69,15 +75,15 @@ in
 {
   platforms = [ "any" ];
   value = helpers.testSuite "home-manager" [
-    # The point of the currentSystemUser indirection: nothing is hardcoded to
-    # one username, including the home directory.
-    (helpers.assertTest "username-follows-current-system-user" (
-      hmConfig.home.username == "baleen" && hmConfigJito.home.username == "jito.hello"
-    ) "home.username must come from currentSystemUser")
+    # Nothing is hardcoded to one username, including the home directory:
+    # hosts take it from users.users, standalone profiles from modules/flake/home.nix.
+    (helpers.assertTest "host-identity-follows-host-user" (
+      jitoHome.username == "jito.hello" && jitoHome.homeDirectory == "/Users/jito.hello"
+    ) "a host's Home Manager user must follow its dotfiles.hosts user")
 
-    (helpers.assertTest "home-directory-follows-current-system-user" (
-      homeDirBaleen == "/Users/baleen" && homeDirJito == "/Users/jito.hello"
-    ) "home.homeDirectory must be derived from currentSystemUser")
+    (helpers.assertTest "standalone-identity-follows-profile" (
+      linuxHome.username == "baleen" && linuxHome.homeDirectory == "/home/baleen"
+    ) "a standalone Linux profile must use its own user and /home directory")
 
     (helpers.assertTest "state-version-is-pinned" (
       hmConfig.home.stateVersion == "24.11"
@@ -94,28 +100,30 @@ in
     ) "home-manager.nix must not set modules.*; each module's enable default owns the decision")
 
     (helpers.assertTest "darwin-imports-every-program" (importsEveryModule "programs" darwinUsers)
-      "macbook-pro Home Manager config must declare exactly the modules under users/shared/programs"
+      "macbook-pro Home Manager config must declare exactly the modules under modules/home/programs"
     )
 
     (helpers.assertTest "darwin-imports-every-package-category"
       (importsEveryModule "packages" darwinUsers)
-      "macbook-pro Home Manager config must declare exactly the modules under users/shared/packages"
+      "macbook-pro Home Manager config must declare exactly the modules under modules/home/packages"
     )
 
     (helpers.assertTest "linux-imports-every-program" (importsEveryModule "programs" linuxUsers)
-      "Linux Home Manager config must declare exactly the modules under users/shared/programs"
+      "Linux Home Manager config must declare exactly the modules under modules/home/programs"
     )
 
     (helpers.assertTest "linux-imports-every-package-category"
       (importsEveryModule "packages" linuxUsers)
-      "Linux Home Manager config must declare exactly the modules under users/shared/packages"
+      "Linux Home Manager config must declare exactly the modules under modules/home/packages"
     )
 
-    (helpers.assertTest "darwin-selects-shared-development" (enablesDevelopment darwinUsers)
+    (helpers.assertTest "darwin-selects-shared-development"
+      (enablesDevelopment "aarch64-darwin" darwinUsers)
       "the Mac development composition must apply every shared development selection"
     )
 
-    (helpers.assertTest "linux-selects-shared-development" (enablesDevelopment linuxUsers)
+    (helpers.assertTest "linux-selects-shared-development"
+      (enablesDevelopment "x86_64-linux" linuxUsers)
       "standalone Linux must apply every shared development selection"
     )
   ];

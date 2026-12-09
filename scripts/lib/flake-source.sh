@@ -25,10 +25,10 @@ prepare_flake() {
   fi
   source="$SOURCE_DIR/source"
   # The only intentionally ignored input. Never admit other ignored files.
-  file=flake-modules/hosts.local.nix
+  file=modules/flake/hosts.local.nix
   if [ -e "$file" ] || [ -L "$file" ]; then
     [ -f "$file" ] && [ ! -L "$file" ] || die 'local host registry must be a regular file'
-    mkdir -p "$source/flake-modules"
+    mkdir -p "$source/modules/flake"
     cp -p "$file" "$source/$file"
   fi
   # Public result consumed by bootstrap.sh, switch.sh and setup.sh.

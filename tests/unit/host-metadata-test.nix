@@ -34,10 +34,10 @@ let
   machineModules = lib.mapAttrs (_: host: host.machineModules) hostConfig;
 
   expectedMachineModules = {
-    macbook-pro = [ ../../machines/darwin/macbook-pro.nix ];
-    baleen-macbook = [ ../../machines/darwin/baleen-macbook.nix ];
-    baleen-m2-pro = [ ../../machines/darwin/macbook-pro.nix ];
-    kakaostyle-jito = [ ../../machines/darwin/kakaostyle-jito.nix ];
+    macbook-pro = [ ../../hosts/darwin/macbook-pro.nix ];
+    baleen-macbook = [ ../../hosts/darwin/baleen-macbook.nix ];
+    baleen-m2-pro = [ ../../hosts/darwin/macbook-pro.nix ];
+    kakaostyle-jito = [ ../../hosts/darwin/kakaostyle-jito.nix ];
   };
 in
 {

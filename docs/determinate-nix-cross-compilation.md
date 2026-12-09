@@ -224,7 +224,7 @@ sudo /nix/nix-installer uninstall
 2. **Enable nix-darwin Nix management**:
 
 ```nix
-# users/shared/darwin.nix
+# modules/darwin/default.nix
 nix = {
   enable = true;
   # ... other settings
@@ -234,7 +234,7 @@ nix = {
 3. **Linux builder will auto-activate**:
 
 ```bash
-# The existing configuration in machines/darwin/common.nix will activate
+# The existing configuration in hosts/darwin/common.nix will activate
 just switch
 ```
 

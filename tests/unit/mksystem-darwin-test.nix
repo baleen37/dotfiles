@@ -12,7 +12,7 @@
 
 let
   helpers = import ../lib/test-helpers.nix { inherit pkgs lib; };
-  cacheConfig = import ../../lib/cache-config.nix;
+  cacheConfig = import ../../modules/cache-config.nix;
   darwin = self.darwinConfigurations.macbook-pro.config;
 
   determinate = darwin.determinateNix;
@@ -31,7 +31,7 @@ in
 
     (helpers.assertTest "determinate-gets-cache-settings" (
       determinate.customSettings.substituters == cacheConfig.substituters
-    ) "determinateNix.customSettings must carry the substituters from lib/cache-config.nix")
+    ) "determinateNix.customSettings must carry the substituters from modules/cache-config.nix")
 
     (helpers.assertTest "home-manager-backs-up-collisions" (
       darwin.home-manager.backupFileExtension == "backup"

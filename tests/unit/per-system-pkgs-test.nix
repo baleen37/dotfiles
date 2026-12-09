@@ -8,7 +8,7 @@
 let
   helpers = import ../lib/test-helpers.nix { inherit pkgs lib; };
   homeConfiguration = self.homeConfigurations.baleen;
-  homeModule = builtins.readFile ../../flake-modules/home.nix;
+  homeModule = builtins.readFile ../../modules/flake/home.nix;
 in
 helpers.testSuite "per-system-pkgs" [
   (helpers.assertTest "baleen-home-configuration-evaluates" (

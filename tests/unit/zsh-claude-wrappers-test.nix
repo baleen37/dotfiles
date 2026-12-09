@@ -12,7 +12,7 @@
 let
   mockConfig = import ../lib/mock-config.nix { inherit pkgs lib; };
 
-  zshModule = import ../../users/shared/programs/zsh {
+  zshModule = import ../../modules/home/programs/zsh {
     inherit inputs pkgs lib;
     isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
     config = mockConfig.mkEmptyConfig // {
@@ -25,11 +25,11 @@ let
   zshConfigBody = zshModule.config.content;
 
   aliases = zshConfigBody.programs.zsh.shellAliases or { };
-  claudeWrapper = import ../../users/shared/programs/zsh/claude-wrappers.nix {
+  claudeWrapper = import ../../modules/home/programs/zsh/claude-wrappers.nix {
     inherit lib;
     isDarwin = false;
   };
-  darwinClaudeWrapper = import ../../users/shared/programs/zsh/claude-wrappers.nix {
+  darwinClaudeWrapper = import ../../modules/home/programs/zsh/claude-wrappers.nix {
     inherit lib;
     isDarwin = true;
   };

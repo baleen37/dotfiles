@@ -7,7 +7,7 @@
 }:
 let
   helpers = import ../lib/test-helpers.nix { inherit pkgs lib; };
-  mkSystem = import ../../lib/mksystem.nix {
+  mkSystem = import ../../modules/flake/_mksystem/default.nix {
     inherit inputs self;
     overlays = with self.overlays; [
       additions
@@ -20,7 +20,7 @@ let
       system = "aarch64-darwin";
       user = "probe";
       darwin = true;
-      machineModules = [ ../../machines/darwin/common.nix ];
+      machineModules = [ ../../hosts/darwin/common.nix ];
     }).config;
   home = minimal.home-manager.users.probe;
   disabled =

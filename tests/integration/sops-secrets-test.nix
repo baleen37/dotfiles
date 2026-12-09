@@ -35,7 +35,7 @@ let
     inherit pkgs;
     modules = [
       inputs.sops-nix.homeManagerModules.sops
-      ../../users/shared/secrets.nix
+      ../../modules/home/secrets.nix
       {
         home.username = "fixture";
         home.homeDirectory = "/tmp/dotfiles-sops-fixture";
@@ -55,7 +55,7 @@ let
     inherit pkgs;
     modules = [
       inputs.sops-nix.homeManagerModules.sops
-      ../../users/shared/secrets.nix
+      ../../modules/home/secrets.nix
       {
         home.username = "fixture";
         home.homeDirectory = "/tmp/dotfiles-sops-fixture";

@@ -3,7 +3,7 @@
 let
   helpers = import ../lib/test-helpers.nix { inherit pkgs lib; };
   flakeSource = builtins.readFile ../../flake.nix;
-  devShellSource = builtins.readFile ../../flake-modules/dev-shells.nix;
+  devShellSource = builtins.readFile ../../modules/flake/dev-shells.nix;
 in
 {
   platforms = [ "any" ];

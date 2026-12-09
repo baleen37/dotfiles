@@ -4,7 +4,7 @@
 # `modules.programs.*.enable` in the resulting darwin configuration.
 #
 # The override is exercised through a throwaway host built here rather than
-# through an entry in flake-modules/hosts.nix. An earlier version of this test
+# through an entry in modules/flake/hosts.nix. An earlier version of this test
 # asserted that kakaostyle-jito had hammerspoon disabled; #1273 deliberately
 # re-enabled it and dropped the override, leaving the test failing on a stale
 # expectation. Building the host locally keeps the feature covered without
@@ -28,7 +28,7 @@ let
 
   # `self` is only used for flake-level references that this configuration does
   # not reach, so the probe host does not need one.
-  mkSystem = import ../../lib/mksystem.nix {
+  mkSystem = import ../../modules/flake/_mksystem/default.nix {
     inherit inputs overlays;
     self = null;
   };
@@ -42,7 +42,7 @@ let
       user = probeUser;
       darwin = true;
       inherit homeModules;
-      machineModules = [ ../../machines/darwin/common.nix ];
+      machineModules = [ ../../hosts/darwin/common.nix ];
     }).config.home-manager.users.${probeUser}.modules.programs.hammerspoon.enable;
 
   overridden = hammerspoonEnabledWith { modules.programs.hammerspoon.enable = true; };
