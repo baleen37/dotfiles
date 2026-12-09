@@ -26,7 +26,7 @@ let
         type = lib.types.listOf lib.types.raw;
         default = [ ];
       };
-      # Syncthing device ID (public, not a secret); `just syncthing-id` writes
+      # Syncthing device ID (public, not a secret); `make syncthing-id` writes
       # it. Every Mac runs Syncthing and peers with each host that has one;
       # see modules/home/programs/syncthing.nix.
       syncthingId = lib.mkOption {
@@ -44,6 +44,12 @@ in
 
   config.dotfiles.hosts = {
     macbook-pro = {
+      system = "aarch64-darwin";
+      class = "darwin";
+      user = "baleen";
+      machineModules = [ ../../hosts/darwin/macbook-pro.nix ];
+    };
+    baleens-MacBook-Pro = {
       system = "aarch64-darwin";
       class = "darwin";
       user = "baleen";

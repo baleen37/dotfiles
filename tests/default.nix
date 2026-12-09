@@ -108,7 +108,7 @@ in
 lib.mapAttrs (_name: pkgs.testers.nixosTest) containerTests
 // assertionChecks
 // {
-  # Evaluation alone does not execute build-time assertions. `just test` builds
+  # Evaluation alone does not execute build-time assertions. `make test` builds
   # this aggregate on every platform, independently of the explicit VM recipes.
   all-assertions = pkgs.runCommand "all-assertions" { } ''
     ${lib.concatMapStringsSep "\n" (check: "cat ${check}") (lib.attrValues assertionChecks)}

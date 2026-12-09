@@ -43,7 +43,7 @@ def configure_rustdesk(binary, password, state_file, options):
     if applied != revision:
         acknowledgement = command(binary, "--password", password)
         if "No --server process found" in acknowledgement:
-            raise RuntimeError("RustDesk user server is not ready; log in to a desktop session and rerun switch.sh")
+            raise RuntimeError("RustDesk user server is not ready; log in to a desktop session and rerun make switch")
         if acknowledgement != "Done!":
             raise RuntimeError("RustDesk did not confirm password setup")
     # Restrict sources and configure authentication before enabling direct access.
@@ -149,7 +149,7 @@ def enroll_debian(policy_file, encrypted_file, identity):
 def enroll_darwin(binary, hostname, encrypted_file, identity, policy_file):
     # bootstrap.sh runs this once per Mac; switch never touches the tailnet login.
     if not Path(binary).is_file():
-        raise RuntimeError("Tailscale app is not installed; run ./switch.sh, open Tailscale once, then rerun ./bootstrap.sh")
+        raise RuntimeError("Tailscale app is not installed; run make switch, open Tailscale once, then rerun make bootstrap")
     secrets = decrypt(encrypted_file, identity)
     tags = json.loads(policy_file.read_text())["tailscale"]["tags"]
     enroll_tailscale(binary, hostname, secrets.get("tailscale-auth-key"), tags)
@@ -171,7 +171,7 @@ def configure_darwin(user, password_file, policy_file):
             break
         time.sleep(0.5)
     else:
-        raise RuntimeError("RustDesk user server is not ready; log in to the desktop and rerun ./switch.sh")
+        raise RuntimeError("RustDesk user server is not ready; log in to the desktop and rerun make switch")
     options = json.loads(policy_file.read_text())["rustdesk"]["options"]
     configure_rustdesk(binary, password_file.read_text(), Path(f"/var/db/dotfiles-rustdesk/{user}"), options)
 

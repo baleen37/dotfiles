@@ -12,7 +12,7 @@ _:
 
           # Development utilities
           git
-          just
+          gnumake
           pre-commit
           jq
           yq
@@ -28,10 +28,8 @@ _:
         shellHook = ''
           echo "Dotfiles development environment loaded"
           echo "Available commands:"
-          echo "  just format     - Format all files"
-          echo "  just test       - Execute unit and integration assertions"
-          echo "  just test-build - Build every unit + integration assertion"
-          echo "  just switch     - Build and apply configuration changes"
+          echo "  make format     - Format all files"
+          echo "  make test       - Execute unit and integration assertions"
         '';
       };
     };

@@ -23,7 +23,7 @@
   # Minimal system-level settings
   environment.systemPackages = with pkgs; [
     home-manager
-    # `just switch` runs `nh clean all` after every switch.
+    # `make switch` runs `nh clean all` after every switch.
     nh
   ];
 

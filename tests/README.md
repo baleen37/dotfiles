@@ -5,21 +5,20 @@ does not. There is no test runner: `nix flake check` builds them.
 
 ```bash
 nix flake check --no-build --all-systems --show-trace  # evaluate every supported system
-just check           # evaluate every supported platform without executing checks
-just test            # build every unit + integration assertion (no KVM needed)
-just test-build      # alias for just test
-just test-all        # check + test, not VM tests
-just test-containers # NixOS VM tests; needs Linux + /dev/kvm
+make check           # evaluate every supported platform without executing checks
+make test            # build every unit + integration assertion (no KVM needed)
+make test-build      # alias for make test
+make test-all        # check + test, not VM tests
+make test-containers # NixOS VM tests; needs Linux + /dev/kvm
 ```
 
 The supported systems are Darwin `aarch64-darwin` and NixOS `x86_64-linux` /
 `aarch64-linux`. CI evaluates this same matrix.
 
-`just test` always executes assertions. `just check` is evaluation-only: false
-build-time assertions cannot fail until built. `just test-containers` is explicit
-and rejects platforms without readable and writable Linux KVM. The runner uses a
-filtered source snapshot including new, unignored modules but excludes personal
-`hosts.local.nix`; activation still includes that local registry.
+`make test` always executes assertions. `make check` is evaluation-only: false
+build-time assertions cannot fail until built. `make test-containers` is explicit
+and fails where Nix has no Linux KVM builder. The runner uses a
+Git flake: `git add` new modules before the checks can see them.
 
 Run one check directly:
 
@@ -115,7 +114,7 @@ Worth asserting:
   `pull.rebase` or a missing `stateVersion`;
 - forcing a configuration to evaluate at all — reaching into `.config` expands
   the whole module tree, so a broken machine file fails here instead of during
-  `just switch`.
+  `make switch`.
 
 Not worth asserting:
 

@@ -3,15 +3,15 @@ set -euo pipefail
 set +x
 
 case "$*" in
-  bootstrap | check | switch | 'switch --build') ;;
+  bootstrap | switch) ;;
   *)
-    echo 'Usage: apply.sh bootstrap | check | switch [--build]' >&2
+    echo 'Usage: apply.sh bootstrap | switch' >&2
     exit 2
     ;;
 esac
 if ! command -v python3 > /dev/null; then
   if [ "$1" != bootstrap ]; then
-    echo 'python3 is missing: run ./bootstrap.sh; no changes were made.' >&2
+    echo 'python3 is missing: run make bootstrap; no changes were made.' >&2
     exit 1
   fi
   sudo -- apt-get update
