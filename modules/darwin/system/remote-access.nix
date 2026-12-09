@@ -4,7 +4,6 @@
   config,
   lib,
   pkgs,
-  currentSystemName,
   ...
 }:
 let
@@ -18,7 +17,7 @@ let
     runtimeInputs = [ pkgs.sops ];
     text = ''
       ${python} ${driver} enroll /Applications/Tailscale.app/Contents/MacOS/Tailscale \
-        ${lib.escapeShellArg (lib.toLower currentSystemName)} ${../../../secrets/remote-access.json} \
+        ${lib.escapeShellArg (lib.toLower config.dotfiles.host)} ${../../../secrets/remote-access.json} \
         ${lib.escapeShellArg home.sops.age.keyFile} ${policy} \
         || echo 'Tailscale enrollment skipped; follow the message above, then rerun ./bootstrap.sh.' >&2
     '';

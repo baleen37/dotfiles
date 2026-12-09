@@ -21,8 +21,9 @@ Customization)가 기준이다.
   아래에서 한다. 개발 호스트와 standalone 프로필이 함께 쓰는 선택은
   `modules/home/development.nix` 하나에 둔다. `hosts/darwin/common.nix`만 쓰는 호스트에는
   GUI 앱과 개인 자동화가 없어야 한다.
-- 사용자는 시스템 모듈에서 `config.dotfiles.user`, Home Manager에서 `config.home.username`으로
-  읽고, 플랫폼은 `pkgs.stdenv.hostPlatform.isDarwin`으로 판단한다.
+- 호스트 이름(flake 출력 이름)은 `config.dotfiles.host`, 사용자는 시스템 모듈에서
+  `config.dotfiles.user`, Home Manager에서 `config.home.username`으로 읽고, 플랫폼은
+  `pkgs.stdenv.hostPlatform.isDarwin`으로 판단한다. specialArgs는 `inputs`와 `self`뿐이다.
 - 바이너리 캐시는 `modules/cache-config.nix`가 기준이다. `flake.nix`의 `nixConfig`는
   import할 수 없어 같은 값을 복사해 두며, `unit-cache-config`가 둘의 일치를 검사한다.
 - macOS는 Determinate Nix를 쓴다. `nix.enable`은 꺼져 있고 Nix 설정은
