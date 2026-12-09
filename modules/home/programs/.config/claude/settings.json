@@ -85,7 +85,7 @@
     }
   },
   "alwaysThinkingEnabled": false,
-  "tui": "default",
+  "tui": "fullscreen",
   "skipDangerousModePermissionPrompt": true,
   "skipAutoPermissionPrompt": true,
   "installMethod": "native",
