@@ -55,8 +55,8 @@ let
   # Bound rather than inlined so each condition below stays a single short line:
   # nixfmt reflows multi-line operator chains, and the threshold at which it joins
   # or splits them is not worth guessing at.
-  homebrewCasks = map (c: c.name) self.darwinConfigurations.macbook-pro.config.homebrew.casks;
-  homebrewTaps = self.darwinConfigurations.macbook-pro.config.homebrew.taps;
+  homebrewCasks = map (c: c.name) self.darwinConfigurations.baleens-MacBook-Pro.config.homebrew.casks;
+  homebrewTaps = self.darwinConfigurations.baleens-MacBook-Pro.config.homebrew.taps;
   homebrewExtraConfig = darwinConfig.homebrew.extraConfig;
   forceClick = customPrefs.NSGlobalDomain."com.apple.trackpad.forceClick";
   tapGesture = multitouch.TrackpadThreeFingerTapGesture;
@@ -94,7 +94,7 @@ in
       ) "Switch should be installed from its Homebrew tap, trusted so Homebrew 6 loads the cask")
 
       (helpers.assertTest "magnet-not-configured" (
-        !(self.darwinConfigurations.macbook-pro.config.homebrew.masApps ? Magnet)
+        !(self.darwinConfigurations.baleens-MacBook-Pro.config.homebrew.masApps ? Magnet)
         && !(lib.hasInfix "441258766" homebrewExtraConfig)
       ) "Magnet should not be managed after switching to Hammerspoon")
 

@@ -43,29 +43,10 @@ in
   };
 
   config.dotfiles.hosts = {
-    macbook-pro = {
-      system = "aarch64-darwin";
-      class = "darwin";
-      user = "baleen";
-      machineModules = [ ../../hosts/darwin/macbook-pro.nix ];
-    };
     baleens-MacBook-Pro = {
       system = "aarch64-darwin";
       class = "darwin";
       user = "baleen";
-      machineModules = [ ../../hosts/darwin/macbook-pro.nix ];
-    };
-    baleen-macbook = {
-      system = "aarch64-darwin";
-      class = "darwin";
-      user = "baleen";
-      machineModules = [ ../../hosts/darwin/baleen-macbook.nix ];
-    };
-    baleen-m2-pro = {
-      system = "aarch64-darwin";
-      class = "darwin";
-      user = "baleen";
-      syncthingId = "GRWLSDU-LQVUNLV-C6YZATS-6MCXPTI-OAJW77W-CYGVSCE-XAA2MB3-F335OAW";
       machineModules = [ ../../hosts/darwin/macbook-pro.nix ];
     };
     kakaostyle-jito = {
