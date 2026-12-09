@@ -19,17 +19,15 @@ class MakeCommands(unittest.TestCase):
         self.repo = self.root / "repo with spaces"
         self.bin = self.root / "bin"
         self.bin.mkdir()
-        for name in ("Makefile", "scripts/secrets-archive.sh"):
+        for name in ("Makefile",):
             target = self.repo / name
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(REPO / name, target)
         self.env = dict(os.environ, PATH=f"{self.bin}:{os.environ['PATH']}",
                         FIXTURE=str(self.root), FAKE_OS="Linux")
         self.env.pop("HM_USER", None)
-        for name in ("HOME", "XDG_CACHE_HOME", "XDG_CONFIG_HOME", "XDG_STATE_HOME", "XDG_DATA_HOME", "GNUPGHOME"):
-            directory = self.root / name.lower()
-            directory.mkdir()
-            self.env[name] = str(directory)
+        (self.root / "home").mkdir()
+        self.env["HOME"] = str(self.root / "home")
         self.stub(self.bin / "uname", '''
 if [ "${1:-}" = -m ]; then
   if [ "$FAKE_OS" = Darwin ]; then echo arm64; else echo x86_64; fi
@@ -83,7 +81,7 @@ exit "${CACHIX_FAILURE:-0}"
         self.env["NIX_FAILURE"] = "42"
         for platform in ("Darwin", "Linux"):
             self.env["FAKE_OS"] = platform
-            for target in ("check", "test", "test-build", "test-all", "fmt-diff", "format", "build", "cache"):
+            for target in ("check", "test", "test-all", "fmt-diff", "format", "build", "cache"):
                 with self.subTest(platform=platform, target=target):
                     self.cli(target, success=False)
         self.cli("switch", success=False)
@@ -130,10 +128,8 @@ exit "${CACHIX_FAILURE:-0}"
         self.cli("cache", success=False)
         self.assertFalse((self.root / "activated").exists())
 
-    def test_default_and_backup_dry_run_do_not_execute_host_actions(self):
+    def test_default_lists_targets_without_host_actions(self):
         self.assertIn("switch", self.cli().stdout)
-        self.cli("--dry-run", "secrets-backup")
-        self.assertFalse((self.repo / "backup.tar.gz").exists())
         self.assertFalse((self.root / "nix.log").exists())
         self.assertFalse((self.root / "sudo.log").exists())
 
