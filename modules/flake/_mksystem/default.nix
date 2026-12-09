@@ -31,18 +31,27 @@ in
 systemFunc {
   specialArgs = {
     inherit inputs self;
-    currentSystemName = name;
   };
 
   modules = [
     ./setup-requirements.nix
     {
-      options.dotfiles.user = lib.mkOption {
-        type = lib.types.str;
-        readOnly = true;
-        description = "The host's system user, from its dotfiles.hosts entry.";
+      options.dotfiles = {
+        host = lib.mkOption {
+          type = lib.types.str;
+          readOnly = true;
+          description = "The host's dotfiles.hosts name, which is also its flake output name.";
+        };
+        user = lib.mkOption {
+          type = lib.types.str;
+          readOnly = true;
+          description = "The host's system user, from its dotfiles.hosts entry.";
+        };
       };
-      config.dotfiles.user = user;
+      config.dotfiles = {
+        host = name;
+        inherit user;
+      };
     }
     { nixpkgs.hostPlatform = system; }
   ]
