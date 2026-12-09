@@ -24,6 +24,11 @@ let
       class = "darwin";
       user = "baleen";
     };
+    baleens-MacBook-Pro = {
+      system = "aarch64-darwin";
+      class = "darwin";
+      user = "baleen";
+    };
     kakaostyle-jito = {
       system = "aarch64-darwin";
       class = "darwin";
@@ -37,6 +42,7 @@ let
     macbook-pro = [ ../../hosts/darwin/macbook-pro.nix ];
     baleen-macbook = [ ../../hosts/darwin/baleen-macbook.nix ];
     baleen-m2-pro = [ ../../hosts/darwin/macbook-pro.nix ];
+    baleens-MacBook-Pro = [ ../../hosts/darwin/macbook-pro.nix ];
     kakaostyle-jito = [ ../../hosts/darwin/kakaostyle-jito.nix ];
   };
 in

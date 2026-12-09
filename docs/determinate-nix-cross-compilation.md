@@ -235,7 +235,7 @@ nix = {
 
 ```bash
 # The existing configuration in hosts/darwin/common.nix will activate
-just switch
+make switch
 ```
 
 ## Troubleshooting

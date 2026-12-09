@@ -1,16 +1,15 @@
 { pkgs, ... }:
-pkgs.runCommand "just-command-contract"
+pkgs.runCommand "make-command-contract"
   {
     nativeBuildInputs = [
       pkgs.python3
-      pkgs.just
+      pkgs.gnumake
       pkgs.bash
-      pkgs.git
       pkgs.jq
     ];
   }
   ''
     export PYTHONDONTWRITEBYTECODE=1
-    python3 ${./just-commands.py} ${../..}
+    python3 ${./make-commands.py} ${../..}
     touch "$out"
   ''

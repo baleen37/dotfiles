@@ -5,12 +5,12 @@ macOS·Debian에서 같은 호스트 측 진입점을 실행한다.
 ```bash
 ssh user@host
 cd ~/dotfiles
-./bootstrap.sh       # 도구와 기존 identity 준비
-./switch.sh --build   # 활성화 없는 빌드·선언 검증
-./switch.sh           # 대상 호스트에서 구성 적용
+make bootstrap   # 도구와 기존 identity 준비
+make build       # 활성화 없는 빌드
+make switch      # 대상 호스트에서 구성 적용
 ```
 
-로컬 터미널에서도 같은 `switch.sh`를 실행한다. SSH·Ansible은 접속·체크아웃 배포·실행만
+로컬 터미널에서도 같은 `make switch`를 실행한다. SSH·Ansible은 접속·체크아웃 배포·실행만
 담당하며, 스크립트는 현재 호스트만 설정한다. 별도 원격 실행 옵션·관리 서버는 없다.
 체크아웃·기존 age identity·필요한 관리자 권한은 bootstrap 단계에서 준비한다.
 
@@ -32,23 +32,23 @@ OAuth에는 `ephemeral=false&preauthorized=true`를 지정해 지속적으로 �
 
 | 대상                   | 기존 IaC·네이티브 도구       | 적용 흐름                                   |
 | ---------------------- | ---------------------------- | ------------------------------------------- |
-| macOS 기반·사용자 환경 | Nix·nix-darwin·Home Manager  | 기존 `switch.sh`                            |
+| macOS 기반·사용자 환경 | Nix·nix-darwin·Home Manager  | `make switch`                               |
 | macOS GUI 앱           | Nix에 선언한 Homebrew cask   | RustDesk·Tailscale 설치                     |
 | Debian 사용자 환경     | 기존 standalone Home Manager | 기존 사용자 환경 유지                       |
 | Debian 네이티브 앱     | APT·검증된 `.deb`            | bootstrap에서 설치, switch에서 적용         |
 | 공통 원격 접속 정책    | `hosts/remote-access.json`   | `scripts/lib/remote_access.py`로 한 번 적용 |
 
-Debian의 Nix 사용자 환경과 네이티브 앱 설치는 서로 덮어쓰지 않는다. 이번 `switch.sh`는
+Debian의 Nix 사용자 환경과 네이티브 앱 설치는 서로 덮어쓰지 않는다. 이번 `make switch`는
 Debian 네이티브 영역을 담당하고 기존 Nix 기반은 그대로 유지한다. Windows 네이티브 앱은
 `winget configure`로 별도 관리한다. 별도 RustDesk 서버는 설치하지 않는다.
 
 ## 설치와 앱 설정
 
 macOS는 [ADR 0005](adr/0005-remote-access-enroll-in-bootstrap-converge-in-switch.md)를
-따른다. Tailscale 가입은 기기당 한 번 `bootstrap.sh`가 한다. RustDesk 비밀번호·옵션은
-`switch.sh`의 시스템 활성화(root, Home Manager 다음)가 매번 맞춘다. 별도 sudo 단계는 없다.
+따른다. Tailscale 가입은 기기당 한 번 `make bootstrap`이 한다. RustDesk 비밀번호·옵션은
+`make switch`의 시스템 활성화(root, Home Manager 다음)가 매번 맞춘다. 별도 sudo 단계는 없다.
 RustDesk 사용자 서버를 최대 10초 기다리고, GUI 로그인 전이라 준비되지 않으면 경고만 남기고
-switch를 계속한다. 로그인 후 `switch.sh`를 다시 실행하면 적용된다.
+switch를 계속한다. 로그인 후 `make switch`를 다시 실행하면 적용된다.
 
 Debian은 APT로 설치·버전을 관리하고 RustDesk·Tailscale 자체 서비스만 부팅 시 시작한다.
 별도 설정 타이머·복호화 서비스·적용기 복사본은 설치하지 않는다. 더 높은 설치 버전은
@@ -74,19 +74,19 @@ Tailscale은 기존 로그인과 기기 identity를 보존한다. 사용자 의�
 없거나 회수됐거나 기기 승인이 대기 중이면 적용이 실패로 끝난다. 성공했다고 보고하지 않는다.
 
 macOS 화면 녹화·손쉬운 사용 권한과 최초 VPN 확장 승인은 별도다. 새 Mac은 bootstrap 때
-Tailscale 앱이 아직 없어 가입을 건너뛴다. `switch.sh` 후 Tailscale을 한 번 열어 승인하고
-`bootstrap.sh`를 다시 실행하면 가입한다. RustDesk 설정은 선택된 사용자가 GUI에 로그인한
-상태에서 `switch.sh`가 적용한다. 앱을 부팅·로그인 시 실행하는 것과 설정을 주기적으로 재적용하는 것은
+Tailscale 앱이 아직 없어 가입을 건너뛴다. 첫 활성화 후 Tailscale을 한 번 열어 승인하고
+`make bootstrap`을 다시 실행하면 가입한다. RustDesk 설정은 선택된 사용자가 GUI에 로그인한
+상태에서 `make switch`가 적용한다. 앱을 부팅·로그인 시 실행하는 것과 설정을 주기적으로 재적용하는 것은
 구분한다.
 
 ## 검증 범위
 
-`--build`는 macOS에서 활성화 없는 Nix 빌드, Debian에서 선언만 검증한다.
-실제 상태 이탈 감사는 아니다. `--build`는 자격증명을 발급하거나 기기를 등록하지 않는다.
+`make build`는 활성화 없는 Nix 빌드만 한다. 실제 상태 이탈 감사는 아니며,
+자격증명을 발급하거나 기기를 등록하지 않는다.
 
 Debian 12 ARM64의 격리 OrbStack와 실제 사용 중인 `debian-dev-pve4`의 Debian 13
 amd64에서 검증했다. 실제 호스트에는 SSH로 접속해 기존 Nix 환경을 유지한 채 대상의
-`switch.sh`를 실행했다. 가입 전용 OAuth로 Tailscale 신규 가입과 반복 적용, 동일 기기 ID
+`switch.sh`(현재의 `make switch`)를 실행했다. 가입 전용 OAuth로 Tailscale 신규 가입과 반복 적용, 동일 기기 ID
 유지, Mac RustDesk 클라이언트의 인증·1280×800 AV1 영상 처리 로그를 확인했다.
 임시 가입 키 파일이 남지 않는 것도 확인했다.
 

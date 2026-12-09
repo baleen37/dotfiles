@@ -2,7 +2,7 @@ name: Update herdr-sim
 
 # flake.nix pins herdr-sim to a release tag. When baleen37/herdr-sim publishes
 # a newer release, open a PR moving the pin and lock to it, and auto-merge it
-# once CI passes. `just switch` then installs it.
+# once CI passes. `make switch` then installs it.
 
 on:
   schedule:

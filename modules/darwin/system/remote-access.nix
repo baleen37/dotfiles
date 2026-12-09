@@ -35,7 +35,7 @@ in
         echo "Applying RustDesk remote-access settings..." >&2
         ${python} ${driver} darwin ${lib.escapeShellArg config.dotfiles.user} \
           ${lib.escapeShellArg home.sops.secrets.rustdesk-password.path} ${policy} \
-          || echo "warning: RustDesk settings not applied; log in to the desktop and rerun ./switch.sh" >&2
+          || echo "warning: RustDesk settings not applied; log in to the desktop and rerun make switch" >&2
       '';
     })
   ];

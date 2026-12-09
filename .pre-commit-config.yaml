@@ -1,5 +1,5 @@
-# Pre-commit configuration - delegates to justfile for consistency
-# All linting/formatting logic is managed in justfile
+# Pre-commit configuration - delegates to the Makefile for consistency
+# All linting/formatting logic is managed in the Makefile
 
 repos:
   # Shell script linting
@@ -40,12 +40,12 @@ repos:
       - id: detect-private-key
       - id: check-yaml
 
-  # justfile-managed checks (single source of truth)
+  # Makefile-managed checks (single source of truth)
   - repo: local
     hooks:
       - id: test
         name: Evaluate configurations
-        entry: just check
+        entry: make check
         language: system
         pass_filenames: false
         stages: [pre-commit]
@@ -53,7 +53,7 @@ repos:
 
       - id: test-all
         name: All Tests
-        entry: just test-all
+        entry: make test-all
         language: system
         pass_filenames: false
         stages: [pre-push]

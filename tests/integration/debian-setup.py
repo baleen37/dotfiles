@@ -122,16 +122,6 @@ esac''')
         finally:
             self.policy.write_text((REPO / "hosts/remote-access.json").read_text())
 
-    def test_build_needs_no_key_and_changes_nothing(self):
-        self.cli("switch", "--build")
-        self.assertFalse((self.root / "calls").exists())
-        self.assertFalse(self.key.exists())
-        self.assertFalse((self.root / "hosts/debian/__pycache__").exists())
-        config = json.loads(self.policy.read_text())
-        config["debian"]["assets"]["amd64"]["sops"]["sha256"] = "bad"
-        self.policy.write_text(json.dumps(config))
-        self.cli("switch", "--build", success=False)
-
     def test_bootstrap_then_switch_and_repeat_preserve_identity(self):
         self.bootstrap()
         self.assertEqual(self.key.read_bytes(), self.original.read_bytes())
@@ -211,16 +201,15 @@ esac''')
         self.cli("switch", success=False)
         self.assertNotIn("folders wiki devices add", (self.root / "calls").read_text())
 
-    def test_preflight_never_activates_and_checks_native_secret(self):
-        self.cli("check", success=False)
-        self.assertFalse((self.root / "calls").exists() and "enable --now" in (self.root / "calls").read_text())
+    def test_preflight_blocks_switch_before_activation(self):
+        calls = self.root / "calls"
+        self.cli("switch", success=False)
+        self.assertFalse(calls.exists() and "enable --now" in calls.read_text())
         self.existing_key()
-        self.cli("check")
-        self.assertNotIn("enable --now", (self.root / "calls").read_text())
-        self.assertFalse((self.root / "home/wiki").exists())
         (self.root / "secrets/remote-access.json").write_text("not encrypted")
-        self.cli("check", success=False)
-        self.assertNotIn("enable --now", (self.root / "calls").read_text())
+        self.cli("switch", success=False)
+        self.assertFalse(calls.exists() and "enable --now" in calls.read_text())
+        self.assertFalse((self.root / "home/wiki").exists())
 
     def test_manual_ignores_are_preserved_and_shared_excludes_take_precedence(self):
         self.existing_key()
@@ -248,7 +237,7 @@ esac''')
         self.cli("switch")
         self.assertEqual(ignores.read_text(), first)
         ignores.write_text("// BEGIN dotfiles managed ignores\n/manual\n")
-        result = self.cli("check", success=False)
+        result = self.cli("switch", success=False)
         self.assertIn("Malformed managed", result.stderr)
         self.assertEqual(ignores.read_text(), "// BEGIN dotfiles managed ignores\n/manual\n")
 
@@ -257,7 +246,7 @@ esac''')
         folder = self.root / "home/wiki"
         folder.mkdir()
         (folder / ".stignore").symlink_to(self.original)
-        self.cli("check", success=False)
+        self.cli("switch", success=False)
         self.assertNotIn("enable --now", (self.root / "calls").read_text())
         self.assertTrue((folder / ".stignore").is_symlink())
 
@@ -266,7 +255,7 @@ esac''')
         self.env["REMOTE_FAILURE"] = "23"
         self.cli("switch", success=False)
         self.bootstrap(success=False)
-        for arguments in (("--check",), ("switch", "--age-key-file", str(self.key)), ("bootstrap", "--build")):
+        for arguments in (("check",), ("switch", "--build"), ("switch", "--age-key-file", str(self.key)), ("bootstrap", "--build")):
             self.cli(*arguments, success=False)
 
 

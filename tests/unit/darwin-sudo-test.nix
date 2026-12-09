@@ -23,12 +23,12 @@ in
 
     kakaostyle-nh-clean-is-passwordless =
       helpers.assertTest "kakaostyle nh clean is passwordless" (lib.hasInfix expectedNhRule jitoSudo)
-        "just switch runs this exact nh clean after switching; drift from switch.sh turns it into a password prompt";
+        "make switch runs this exact nh clean after switching; drift from the Makefile turns it into a password prompt";
 
-    macbook-switch-is-passwordless = helpers.assertTest "macbook switch is passwordless" (
-      lib.hasInfix "NOPASSWD: /run/current-system/sw/bin/darwin-rebuild" macbookSudo
-      && lib.hasInfix "path:(/private)?/tmp/dotfiles-source" macbookSudo
-    ) "macbook-pro must allow switch with the filtered snapshot used for local host registration";
+    macbook-switch-is-passwordless =
+      helpers.assertTest "macbook switch is passwordless"
+        (lib.hasInfix "NOPASSWD: /run/current-system/sw/bin/darwin-rebuild" macbookSudo)
+        "macbook-pro must allow the exact darwin-rebuild switch that make switch runs";
 
     macbook-switch-arguments-are-restricted =
       pkgs.runCommand "macbook-switch-arguments-are-restricted" { }
@@ -36,9 +36,7 @@ in
           pattern=$(sed -n 's@^baleen ALL = (root) NOPASSWD: /run/current-system/sw/bin/darwin-rebuild @@p' ${pkgs.writeText "macbook-sudoers" macbookSudo})
           test -n "$pattern"
           for args in \
-            'switch --flake .#macbook-pro' \
-            'switch --flake path:/tmp/dotfiles-source.A1b2C3/source#macbook-pro' \
-            'switch --flake path:/private/tmp/dotfiles-source.A1b2C3/source#macbook-pro'; do
+            'switch --flake .#macbook-pro'; do
             printf '%s\n' "$args" | grep -Eq "$pattern"
           done
           for args in \

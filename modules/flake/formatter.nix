@@ -7,7 +7,6 @@
       projectRootFile = "flake.nix";
 
       programs = {
-        just.enable = true;
         nixfmt.enable = true;
         statix.enable = true;
         deadnix.enable = true;
