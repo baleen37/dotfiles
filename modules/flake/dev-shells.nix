@@ -16,13 +16,6 @@ _:
           pre-commit
           jq
           yq
-
-          # Testing tools
-          bats
-
-          # Optional: common utilities
-          curl
-          wget
         ];
 
         shellHook = ''

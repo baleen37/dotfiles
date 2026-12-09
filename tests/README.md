@@ -7,7 +7,6 @@ does not. There is no test runner: `nix flake check` builds them.
 nix flake check --no-build --all-systems --show-trace  # evaluate every supported system
 make check           # evaluate every supported platform without executing checks
 make test            # build every unit + integration assertion (no KVM needed)
-make test-build      # alias for make test
 make test-all        # check + test, not VM tests
 make test-containers # NixOS VM tests; needs Linux + /dev/kvm
 ```

@@ -17,8 +17,8 @@ CLOSURE := .\#homeConfigurations.$(HM_USER).activationPackage
 endif
 
 .DEFAULT_GOAL := help
-.PHONY: help bootstrap build switch check test test-build test-all test-containers \
-	fmt-diff format install-hooks lint update cache syncthing-id secrets-backup secrets-restore
+.PHONY: help bootstrap build switch check test test-all test-containers \
+	fmt-diff format install-hooks lint update cache syncthing-id
 
 help: ## List targets without changing the host
 	@grep -E '^[a-z-]+:.*## ' $(firstword $(MAKEFILE_LIST)) | awk -F':.*## ' '{printf "  %-16s %s\n", $$1, $$2}'
@@ -45,8 +45,6 @@ check: ## Evaluate the full platform matrix without building checks
 test: ## Execute all unit and integration assertions for this platform
 	$(NIX) build .#checks.$(SYSTEM).all-assertions --print-build-logs --no-link
 
-test-build: test ## Alias for test
-
 test-all: check test ## Evaluate all platforms, then execute local assertions
 
 test-containers: ## Boot the NixOS test VMs; requires usable Linux KVM
@@ -72,9 +70,3 @@ cache: ## Build this host's closure and upload it to Cachix; never activates
 
 syncthing-id: ## Record this Mac's Syncthing device ID in the host registry
 	$(NIX) shell --inputs-from . nixpkgs#syncthing -c bash scripts/syncthing-register.sh $(HOST)
-
-secrets-backup: ## Legacy plaintext SSH/GPG backup to backup.tar.gz
-	bash scripts/secrets-archive.sh backup
-
-secrets-restore: ## Restore backup.tar.gz into the home (overwrites matching files)
-	bash scripts/secrets-archive.sh restore

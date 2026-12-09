@@ -113,11 +113,6 @@ jobs:
             echo 'VM tests skipped: usable Linux KVM is unavailable.'
           fi
 
-      - name: Test secrets backup
-        run: |
-          echo "Testing secrets backup (dry-run)..."
-          make -n secrets-backup
-
       - name: Build closure
         if: matrix.check-name == 'NixOS x86_64-linux' || github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/')
         env:

@@ -146,7 +146,6 @@ make update                          # Update flake inputs (nix flake update)
 | format              |            ✅             |           ✅           |           ✅            |
 | **Testing**         |                           |                        |                         |
 | test                |            ✅             |           ✅           |           ✅            |
-| test-build          |            ✅             |           ✅           |           ✅            |
 | test-containers     |            ❌¹            |          ✅²           |           ✅²           |
 
 ¹ NixOS VM tests need a Linux builder; Determinate Nix disables the macOS
@@ -183,11 +182,6 @@ keyring, and are repeatable. Exported GPG keys are supported; ownertrust is not
 automatically changed. The normal SOPS login service also restores runtime
 secret files after login. Real SSH/GPG authentication still needs verification
 with your actual services; synthetic fixture tests do not prove that.
-
-The older `make secrets-backup` and `make secrets-restore` tar targets remain for
-compatibility only. They are not used by bootstrap or switch and do not include
-the age identity. No new real backup or encrypted personal secret is fabricated
-by these scripts.
 
 ## Architecture
 
@@ -324,7 +318,6 @@ install pre-commit and run `make install-hooks` once. See
 make check            # Evaluate every supported platform; no assertion execution
 make test             # Execute local unit and integration assertions (no KVM needed)
 make test-all         # Evaluate all platforms and execute local assertions
-make test-build       # Alias for make test
 make test-containers  # NixOS VM tests (Linux + /dev/kvm)
 ```
 

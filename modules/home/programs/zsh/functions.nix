@@ -1,5 +1,3 @@
-{ isDarwin, lib }:
-
 # Utility shell functions for Zsh
 #
 # Provides:
@@ -67,11 +65,4 @@
 
   # Setup SSH agent for GUI applications (backgrounded: launchctl is slow)
   setup_ssh_agent_for_gui &!
-
-  ${lib.optionalString isDarwin ''
-    # Compatibility name for the former macOS-only cache command.
-    bgc() {
-      bl gc "$@"
-    }
-  ''}
 ''
