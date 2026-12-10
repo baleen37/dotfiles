@@ -238,8 +238,8 @@ in
   config = lib.mkIf cfg.enable {
     home.activation.karabinerConfig = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
       run mkdir -p "$HOME/.config/karabiner"
-      run rm -f "$HOME/.config/karabiner/karabiner.json"
-      run install -m 600 ${builtins.toFile "karabiner.json" (builtins.toJSON karabinerConfig)} "$HOME/.config/karabiner/karabiner.json"
+      run install -m 600 ${builtins.toFile "karabiner.json" (builtins.toJSON karabinerConfig)} "$HOME/.config/karabiner/.karabiner.json.tmp"
+      run mv -f "$HOME/.config/karabiner/.karabiner.json.tmp" "$HOME/.config/karabiner/karabiner.json"
     '';
   };
 }
