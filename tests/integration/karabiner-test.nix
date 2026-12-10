@@ -19,23 +19,8 @@ let
       home.homeDirectory = "/Users/test";
     };
   };
-  # karabinerRaw.config is lib.mkIf true {...}, so .content unwraps it
-  karabinerModule = karabinerRaw.config.content;
-
-  karabinerConfigUsable = karabinerModule ? home.file.".config/karabiner/karabiner.json";
-  karabinerFileConfig =
-    if karabinerConfigUsable then
-      karabinerModule.home.file.".config/karabiner/karabiner.json"
-    else
-      null;
-
-  fileHasText = karabinerConfigUsable && builtins.hasAttr "text" karabinerFileConfig;
-  fileForceEnabled =
-    karabinerConfigUsable
-    && builtins.hasAttr "force" karabinerFileConfig
-    && karabinerFileConfig.force == true;
-
-  jsonContent = if fileHasText then karabinerFileConfig.text else "{}";
+  # Read-only option default holds the generated JSON
+  jsonContent = karabinerRaw.options.modules.programs.karabiner.configJSON.default;
   parsed = builtins.tryEval (builtins.fromJSON jsonContent);
   jsonValid = parsed.success;
   data = if jsonValid then parsed.value else { };
@@ -165,15 +150,6 @@ in
 {
   platforms = [ "darwin" ];
   value = helpers.testSuite "karabiner" [
-    (helpers.assertTest "karabiner-config-usable" karabinerConfigUsable
-      "karabiner.nix should expose home.file karabiner.json"
-    )
-    (helpers.assertTest "karabiner-file-has-text" fileHasText
-      "karabiner.json should be defined via text (Nix-generated)"
-    )
-    (helpers.assertTest "karabiner-force-enabled" fileForceEnabled
-      "karabiner.json should have force=true"
-    )
     (helpers.assertTest "karabiner-json-valid" jsonValid "generated karabiner.json must be valid JSON")
     (helpers.assertTest "karabiner-has-profiles" hasProfiles
       "config should contain at least one profile"

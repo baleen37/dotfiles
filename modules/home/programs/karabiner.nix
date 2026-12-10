@@ -221,12 +221,25 @@ let
 
 in
 {
-  options.modules.programs.karabiner.enable = lib.mkEnableOption "Karabiner-Elements (macOS)";
-
-  config = lib.mkIf cfg.enable {
-    home.file.".config/karabiner/karabiner.json" = {
-      text = builtins.toJSON karabinerConfig;
-      force = true;
+  options.modules.programs.karabiner = {
+    enable = lib.mkEnableOption "Karabiner-Elements (macOS)";
+    configJSON = lib.mkOption {
+      type = lib.types.str;
+      default = builtins.toJSON karabinerConfig;
+      readOnly = true;
+      internal = true;
+      description = "Generated karabiner.json contents.";
     };
+  };
+
+  # Karabiner-Elements refuses a read-only karabiner.json ("cannot be saved
+  # safely"), so install a writable copy instead of a Nix store symlink.
+  # Nix stays the source of truth: every switch overwrites GUI edits.
+  config = lib.mkIf cfg.enable {
+    home.activation.karabinerConfig = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+      run mkdir -p "$HOME/.config/karabiner"
+      run rm -f "$HOME/.config/karabiner/karabiner.json"
+      run install -m 600 ${builtins.toFile "karabiner.json" (builtins.toJSON karabinerConfig)} "$HOME/.config/karabiner/karabiner.json"
+    '';
   };
 }
