@@ -21,9 +21,12 @@ let
     modules = [
       inputs.direnv-instant.homeModules.direnv-instant
       ../../modules/home/programs/tmux.nix
+      # Owns the direnv-instant package override that swaps in tmux.nix's tmux.
+      ../../modules/home/programs/zsh
       {
         modules.programs.tmux.enable = true;
-        programs.direnv-instant.enable = true;
+        # The zsh module owns direnv-instant and its package override.
+        modules.programs.zsh.enable = true;
         # Home Manager's sesh module asserts this whenever its tmux key is set.
         programs.fzf.tmux.enableShellIntegration = true;
         home = {

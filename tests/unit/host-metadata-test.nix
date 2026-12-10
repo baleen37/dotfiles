@@ -9,17 +9,7 @@ let
   }) hostConfig;
 
   expectedSummary = {
-    macbook-pro = {
-      system = "aarch64-darwin";
-      class = "darwin";
-      user = "baleen";
-    };
-    baleen-macbook = {
-      system = "aarch64-darwin";
-      class = "darwin";
-      user = "baleen";
-    };
-    baleen-m2-pro = {
+    baleens-MacBook-Pro = {
       system = "aarch64-darwin";
       class = "darwin";
       user = "baleen";
@@ -34,9 +24,7 @@ let
   machineModules = lib.mapAttrs (_: host: host.machineModules) hostConfig;
 
   expectedMachineModules = {
-    macbook-pro = [ ../../hosts/darwin/macbook-pro.nix ];
-    baleen-macbook = [ ../../hosts/darwin/baleen-macbook.nix ];
-    baleen-m2-pro = [ ../../hosts/darwin/macbook-pro.nix ];
+    baleens-MacBook-Pro = [ ../../hosts/darwin/macbook-pro.nix ];
     kakaostyle-jito = [ ../../hosts/darwin/kakaostyle-jito.nix ];
   };
 in

@@ -99,6 +99,25 @@ in
       enable = true;
       # Hooked up in initContent below, with a fast path outside .envrc trees.
       enableZshIntegration = false;
+      package =
+        inputs.direnv-instant.packages.${pkgs.stdenv.hostPlatform.system}.default.overrideAttrs
+          (old: {
+            # Outside a multiplexer (e.g. Herdr app panes) upstream runs direnv
+            # synchronously, so the first prompt waits on `nix print-dev-env`.
+            # The patch adds an opt-in to use the daemon there too; drop it once
+            # https://github.com/Mic92/direnv-instant/issues/147 lands upstream.
+            patches = (old.patches or [ ]) ++ [ ./direnv-instant-async-without-mux.patch ];
+            nativeBuildInputs = old.nativeBuildInputs ++ [ pkgs.makeWrapper ];
+            postFixup = (old.postFixup or "") + ''
+              wrapProgram $out/bin/direnv-instant --set-default DIRENV_INSTANT_ASYNC_WITHOUT_MUX 1
+            '';
+            # direnv-instant runs tmux in its check phase. Swap in the tmux
+            # module's tmux so Darwin builds the same non-jemalloc tmux instead
+            # of a second one.
+            nativeCheckInputs = map (
+              input: if (input.pname or null) == "tmux" then config.programs.tmux.package else input
+            ) old.nativeCheckInputs;
+          });
     };
 
     # Direnv auto-allow configuration
@@ -116,8 +135,20 @@ in
 
       # Skip compaudit security checks for 40x faster startup (2.3s -> 0.06s)
       # Safe in Nix environment where all paths are immutable
+      # -C never rescans fpath once a dump exists, so name the dump after the
+      # profile's store path: a switch that changes packages starts a new dump.
       enableCompletion = true;
-      completionInit = "autoload -Uz compinit && compinit -C";
+      completionInit = ''
+        autoload -Uz compinit
+        _zcompdump=${config.home.profileDirectory}
+        _zcompdump=''${XDG_CACHE_HOME:-$HOME/.cache}/zsh/zcompdump-''${_zcompdump:A:t}
+        if [[ ! -f $_zcompdump ]]; then
+          mkdir -p ''${_zcompdump:h}
+          rm -f ''${_zcompdump:h}/zcompdump-*(N)
+        fi
+        compinit -C -d $_zcompdump
+        unset _zcompdump
+      '';
 
       shellAliases = {
         vi = "nvim";
@@ -195,7 +226,7 @@ in
         # =============================================================================
         # Section: Utility functions
         # =============================================================================
-        ${import ./functions.nix { inherit isDarwin lib; }}
+        ${import ./functions.nix}
 
         # =============================================================================
         # Section: zoxide and direnv

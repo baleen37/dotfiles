@@ -3,7 +3,7 @@
 # Every host declared in modules/flake/hosts.nix must evaluate. That is most of
 # the value here: reaching into `.config` forces the module tree, so a broken
 # machine file, a bad option name, or a merge conflict between modules fails
-# this check instead of failing someone's `just switch`.
+# this check instead of failing someone's `make switch`.
 #
 # Beyond evaluating, only settings that are easy to lose silently are asserted:
 # stateVersion (activation fails without it), hostName on NixOS, and
@@ -33,10 +33,8 @@ let
   nixosNames = builtins.attrNames nixosHosts;
 
   expectedDarwin = [
-    "baleen-m2-pro"
-    "baleen-macbook"
+    "baleens-MacBook-Pro"
     "kakaostyle-jito"
-    "macbook-pro"
   ];
   expectedNixos = [ ];
   hostsAreDeclared = darwinNames == expectedDarwin && nixosNames == expectedNixos;
@@ -45,10 +43,8 @@ let
   nixosUsers = lib.mapAttrs (_: host: builtins.attrNames host.config.home-manager.users) nixosHosts;
 
   expectedDarwinUsers = {
-    baleen-m2-pro = [ "baleen" ];
-    baleen-macbook = [ "baleen" ];
+    baleens-MacBook-Pro = [ "baleen" ];
     kakaostyle-jito = [ "jito.hello" ];
-    macbook-pro = [ "baleen" ];
   };
   expectedNixosUsers = { };
 

@@ -84,7 +84,7 @@ systemFunc {
         openssh.authorizedKeys.keyFiles = [ inputs.baleen37-keys ];
       };
 
-      # `just switch` picks the flake output by `hostname -s`; a machine module
+      # `make switch` picks the flake output by `hostname -s`; a machine module
       # may still override it.
       networking.hostName = lib.mkDefault name;
 

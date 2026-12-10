@@ -7,26 +7,25 @@ Home Manager 프로필은 `baleen-linux`(amd64)이며 Chrome을 포함한다. �
 
 ```bash
 bash ./bootstrap.sh
-bash ./switch.sh --build
-bash ./switch.sh
+sudo apt-get install -y make   # 최소 설치 Debian에 make가 없을 때 한 번
+make build
+make switch
 ```
 
-최초 준비와 첫 적용에는 `just`가 필요하지 않다. Nix가 없어도 bootstrap이 준비한다.
-bootstrap은 Home Manager를 활성화하지 않으므로 직후에 `just`가 설치됐다고 가정하지 않는다.
-개발 프로필을 처음 적용한 뒤 새 로그인 셸에서 `just`를 사용하거나,
-Nix가 준비된 뒤 `nix develop --command just --list`로 개발 셸의 runner를 사용한다.
+Nix가 없어도 bootstrap이 준비한다. 최소 설치 Debian에는 `make`가 없을 수 있어
+bootstrap만 스크립트로 직접 실행한다.
 
 bootstrap은 Nix·Home Manager 준비 도구, APT 패키지와 identity를 준비한다.
 switch는 Home Manager를 적용한 뒤 네이티브 원격 접속과 동기화를 설정한다.
-`--build`는 Home Manager를 빌드하고 네이티브 선언을 검증하며 환경을 활성화하지 않는다.
+`make build`는 Home Manager를 빌드만 하고 환경을 활성화하지 않는다.
 Chrome은 Home Manager 선언으로 관리하므로 별도의 `nix profile install`은 필요하지 않다.
 필요한 명령에만 sudo를 사용한다. 기존 identity 경로는 환경 변수로 지정한다.
 
 ```bash
-SOPS_AGE_KEY_FILE=/home/baleen/.config/sops/age/keys.txt ./switch.sh
+SOPS_AGE_KEY_FILE=/home/baleen/.config/sops/age/keys.txt make switch
 ```
 
-SSH로 접속한 대상에서 `cd ~/dotfiles && ./switch.sh`를 실행한다.
+SSH로 접속한 대상에서 `cd ~/dotfiles && make switch`를 실행한다.
 가입 키는 체크아웃의 sops 암호문에서 읽으며 관리용 OAuth나 별도 원격 실행 옵션은
 필요하지 않다. 세부 정책은 [공통 안내](../../docs/remote-access.md)를 따른다.
 
@@ -66,9 +65,6 @@ systemctl status rustdesk tailscaled
 RustDesk의 설정용 사용자 `--server`가 준비된 데스크톱 세션이 필요하다.
 화면 없는 Debian에서 systemd 서비스가 실행 중인 것만으로 화면 제어 준비가 끝난 것은
 아니다. 이 경우 자동으로 GUI·가상 디스플레이를 설치하지 않고 실패를 반환한다.
-
-실제 Debian 12·13 ARM64의 서비스·권한 검증 결과는
-[네이티브 검증 기록](../../docs/notes/2026-11-09-debian-native-verification.md)에 있다.
 
 ## ~/wiki 동기화
 

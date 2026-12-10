@@ -2,14 +2,14 @@
 
 Nix flakes-based dotfiles for macOS (nix-darwin) and standalone Linux Home
 Manager profiles, with native Debian and Windows integration. Tests are Nix
-derivations: `just test-build` executes unit and integration checks; NixOS VM
+derivations: `make test` executes unit and integration checks; NixOS VM
 tests require Linux with KVM.
 
 ## Highlights
 
 - **Host platforms**: macOS `aarch64-darwin`, standalone Linux Home Manager `x86_64-linux`, and native Debian; shared checks and tools also support `aarch64-linux`
 - **Windows**: native apps from `winget configure` — see [hosts/windows/README.md](hosts/windows/README.md)
-- **Native remote access**: bootstrap prepares APT packages on Debian; `./switch.sh` applies Nix/Homebrew on macOS and shared sops-backed policy — see [docs/remote-access.md](docs/remote-access.md)
+- **Native remote access**: bootstrap prepares APT packages on Debian; `make switch` applies Nix/Homebrew on macOS and shared sops-backed policy — see [docs/remote-access.md](docs/remote-access.md)
 - **Typed host declarations**: every machine is one entry in `modules/flake/hosts.nix`
 - **One user configuration**: `modules/home/` is shared by every host and Home Manager profile
 - **Assertions as derivations**: unit, integration, and NixOS VM tests all run through `nix flake check`
@@ -20,35 +20,33 @@ tests require Linux with KVM.
 ```bash
 git clone https://github.com/baleen37/dotfiles.git
 cd dotfiles
-bash ./bootstrap.sh
-bash ./switch.sh --build  # Optional: verify without activating
-bash ./switch.sh          # First activation also works without just
+make bootstrap
+make build   # Optional: verify without activating
+make switch
 ```
 
-Neither Nix nor `just` needs to be installed before bootstrap. Both public
-scripts are independent of the task runner; **do not start a fresh machine with
-`just bootstrap`**. Bootstrap prepares prerequisites but does not activate Home
-Manager, so it does not make `just` available in your current shell.
+Nix does not need to be installed before bootstrap. On macOS, `make` comes with
+the Command Line Tools that `git clone` already requires. Where `make` is missing
+(minimal Debian), run `bash ./bootstrap.sh` and copy the `switch` recipe from
+the `Makefile`.
 
 Run these commands as your normal user. You need Git and administrator access;
 bootstrap installs missing Xcode Command Line Tools, Determinate Nix and the
 selected host's Homebrew prerequisites. Installer downloads are hash-verified.
 Apple's CLT dialog and initial authentication may require your input.
 
-| Command                            | What it does                                                           |
-| ---------------------------------- | ---------------------------------------------------------------------- |
-| `./bootstrap.sh`                   | Prepare tools and the existing age identity; never activate the system |
-| `./switch.sh --build`              | Build without activation; also validate Debian native declarations     |
-| `./switch.sh`                      | Check secrets and apply the selected configuration                     |
-| `HM_USER=baleen-linux ./switch.sh` | Select a standalone profile on Linux outside NixOS                     |
+| Command                     | What it does                                                        |
+| --------------------------- | ------------------------------------------------------------------- |
+| `make bootstrap`            | Install Nix, prepare the age identity, first nix-darwin activation  |
+| `make build`                | Build this host's configuration without activating it               |
+| `make switch`               | Apply this host's configuration                                     |
+| `HM_USER=other make switch` | Select another standalone profile on Linux (default `<user>-linux`) |
 
-Both scripts select the local host with `hostname -s`; host arguments and
-`NIXNAME` overrides are not supported for local bootstrap or switch.
-Every normal switch requires a valid age identity, even without declared secrets.
-Build-only verification skips identity and decryption checks.
-Unknown Macs receive a minimal registration in the ignored
-`modules/flake/hosts.local.nix`: Zsh, Git, the SSH client and age, without GUI apps
-or optional development tools. Select additional features in a machine file.
+Everything selects the local host with `hostname -s`, which must be declared in
+`modules/flake/hosts.nix` before bootstrap. The flake is the Git checkout itself:
+`git add` new files before Nix can see them. `make switch` runs no preflight of
+its own; a missing identity, permission or prerequisite surfaces as the
+underlying Nix or activation error.
 
 ### 1Password and secret preparation
 
@@ -76,50 +74,40 @@ authentication only. Existing CLI sessions or `OP_SERVICE_ACCOUNT_TOKEN` also wo
 Invalid, empty or symlinked identities fail without replacement. No personal
 SOPS secrets are currently declared: `No secrets declared for this configuration`
 is expected and does not mean personal SSH/GPG keys were restored. Switch never
-fetches keys from 1Password. A valid identity is still required when no secrets
-are declared. See [SOPS secrets](#sops-secrets) to declare them.
+fetches keys from 1Password. See [SOPS secrets](#sops-secrets) to declare them.
 
 On Debian, bootstrap prepares Nix tools, native prerequisites and the identity;
 switch applies Home Manager followed by remote-access secrets and services.
 The `baleen-linux` profile includes Chrome. `SOPS_AGE_KEY_FILE` selects the Debian
-identity path. `./switch.sh --build` builds Home Manager and validates the native
-declaration without activating the environment, retrieving keys or applying services.
+identity path. `make build` builds Home Manager without activating it.
 
 ### macOS permissions
 
-The read-only `dotfiles.setup` options in `modules/flake/_mksystem/setup-requirements.nix` derive
-Homebrew and App Management requirements from each host configuration.
-Bootstrap and switch consume these values.
-
-For hosts managing GUI apps, bootstrap and switch check **System Settings >
-Privacy & Security > App Management**. If denied or unavailable, they open that
-pane and stop. Allow the app hosting the terminal (for example Herdr Core), quit
-and reopen it, then rerun the command. `sudo` does not grant this consent.
-
-Build-only, standalone Home Manager and minimal hosts without GUI apps skip this
-check. On a fresh Mac, the check waits until Nix can evaluate the host. Grant
-app-specific permissions, such as Hammerspoon Accessibility, when needed.
-See [ADR 0001](docs/adr/0001-macos-permission-preflight.md).
+Hosts that manage GUI apps need **System Settings > Privacy & Security > App
+Management** for the app hosting the terminal (for example Herdr Core). Nothing
+checks it beforehand: if `make switch` fails while installing an app, allow it
+there, quit and reopen the terminal app, then rerun. `sudo` does not grant this
+consent. Grant app-specific permissions, such as Hammerspoon Accessibility,
+when needed.
 
 ### Repeated runs without a sudo password
 
-On macOS, bootstrap requests administrator authentication only when CLT, Nix or Homebrew
-actually needs installation. Re-running it with those prerequisites installed
+On macOS, bootstrap requests administrator authentication only when CLT, Nix,
+Homebrew or the first nix-darwin activation actually needs it. Re-running it with those prerequisites installed
 does not request sudo authentication; 1Password authentication is separate.
 
 The `macbook-pro.nix` machine configuration allows passwordless sudo for its
-selected host's `darwin-rebuild switch` and `nh clean all --keep 3`. This includes
-local host registrations and the filtered temporary source used by `switch.sh`.
-Apply once interactively with `./switch.sh` to install the sudo rules; that first
+selected host's `darwin-rebuild switch --flake .#<host>` and `nh clean all --keep 3`,
+exactly as `make switch` runs them. Apply once interactively with `make switch` to install the sudo rules; that first
 application still needs administrator authentication. Other hosts keep their
 existing policies. See [ADR 0003](docs/adr/0003-passwordless-repeat-bootstrap-and-switch.md).
 
 ### Hosts and profiles
 
-| Output                                    | Names                                                               |
-| ----------------------------------------- | ------------------------------------------------------------------- |
-| `darwinConfigurations` (`aarch64-darwin`) | `macbook-pro`, `baleen-macbook`, `baleen-m2-pro`, `kakaostyle-jito` |
-| `homeConfigurations`                      | `baleen`, `jito.hello`, `testuser`, `baleen-linux`                  |
+| Output                                    | Names                                              |
+| ----------------------------------------- | -------------------------------------------------- |
+| `darwinConfigurations` (`aarch64-darwin`) | `baleens-MacBook-Pro`, `kakaostyle-jito`           |
+| `homeConfigurations`                      | `baleen`, `jito.hello`, `testuser`, `baleen-linux` |
 
 Host users are declared in `modules/flake/hosts.nix`. `HM_USER` selects only a
 standalone Home Manager output; it does not change a host's system user.
@@ -130,50 +118,41 @@ For Windows installation, follow [the platform guide](hosts/windows/README.md).
 
 ### Nix Cache Behavior
 
-Local builds are accelerated by binary substituters, especially `https://baleen-nix.cachix.org`, `https://nix-community.cachix.org`, and `https://cache.nixos.org/`. When CI pushes a built closure to Cachix on `main` or tags, local `nix build` and `./switch.sh` can download matching store paths instead of rebuilding them.
+Local builds are accelerated by binary substituters, especially `https://baleen-nix.cachix.org`, `https://nix-community.cachix.org`, and `https://cache.nixos.org/`. When CI pushes a built closure to Cachix on `main` or tags, local `nix build` and `make switch` can download matching store paths instead of rebuilding them.
 
 GitHub `actions/cache` is CI-only. It can speed repeated workflow runs on GitHub-hosted runners, but it does not make local macOS builds faster. Do not store credentials in cached paths.
 
 ## Task runner
 
-Use `just` instead of Make. It is included in `nix develop` and the shared
-Home Manager development packages. On an existing checkout, `nix develop`
-provides the locked runner without changing the host configuration. Initial
-setup and first activation use `bash ./bootstrap.sh` and `bash ./switch.sh`;
-neither calls or requires `just`. After applying a development profile, open a
-new login shell to use its installed runner. Minimal hosts do not install the
-development packages: use `nix develop --command just --list` there, or keep
-using the shell entrypoints. `just bootstrap` is only a convenience for an
-environment where the runner is already available.
-Run `just` to list recipes. `just build` delegates to `./switch.sh --build`,
-and `just switch` performs activation. There is no Makefile compatibility layer.
+Run `make` to list targets. Every target is one command that calls a script in
+the repository root or `scripts/`, so the targets stay compatible with the GNU
+Make 3.81 that macOS ships. Logic longer than one line belongs in `scripts/`.
 
 ## Daily Usage
 
 ```bash
-./switch.sh                          # Apply the full system for this host
-just format                          # Format with treefmt (nix fmt)
-just lint                            # Run all pre-commit hooks
-just update                          # Update flake inputs (nix flake update)
+make switch                          # Apply the full system for this host
+make format                          # Format with treefmt (nix fmt)
+make lint                            # Run all pre-commit hooks
+make update                          # Update flake inputs (nix flake update)
 ```
 
 ### Platform Capability Matrix
 
-| Just recipe         | Darwin (`aarch64-darwin`) | Linux (`x86_64-linux`) | Linux (`aarch64-linux`) |
+| Make target         | Darwin (`aarch64-darwin`) | Linux (`x86_64-linux`) | Linux (`aarch64-linux`) |
 | ------------------- | :-----------------------: | :--------------------: | :---------------------: |
 | **Core Operations** |                           |                        |                         |
 | switch              |            ✅             |           ✅           |           ❌            |
 | format              |            ✅             |           ✅           |           ✅            |
 | **Testing**         |                           |                        |                         |
 | test                |            ✅             |           ✅           |           ✅            |
-| test-build          |            ✅             |           ✅           |           ✅            |
 | test-containers     |            ❌¹            |          ✅²           |           ✅²           |
 
 ¹ NixOS VM tests need a Linux builder; Determinate Nix disables the macOS
 linux-builder, so run them in CI or a Linux VM.
-² VM execution requires readable and writable Linux `/dev/kvm`. `just test`
-always runs local unit and integration assertions, while `just check` only
-evaluates the platform matrix. VM tests are separate: `just test-containers`.
+² VM execution requires readable and writable Linux `/dev/kvm`. `make test`
+always runs local unit and integration assertions, while `make check` only
+evaluates the platform matrix. VM tests are separate: `make test-containers`.
 
 ### SOPS secrets
 
@@ -204,11 +183,6 @@ automatically changed. The normal SOPS login service also restores runtime
 secret files after login. Real SSH/GPG authentication still needs verification
 with your actual services; synthetic fixture tests do not prove that.
 
-The older `just secrets-backup` and `just secrets-restore` tar targets remain for
-compatibility only. They are not used by bootstrap or switch and do not include
-the age identity. No new real backup or encrypted personal secret is fabricated
-by these scripts.
-
 ## Architecture
 
 The layout separates host files (`hosts/`) from reusable modules split by class (`modules/{home,darwin,nixos}/`), the shape most popular Nix configurations use (ADR 0007). Flake-parts continues to assemble the outputs, and the package/overlay layout retains [Misterio77’s standard template](https://github.com/Misterio77/nix-starter-configs/tree/main/standard):
@@ -222,7 +196,7 @@ The layout separates host files (`hosts/`) from reusable modules split by class 
 
 ```text
 dotfiles/
-├── justfile             # Public task runner (CI and local development)
+├── Makefile             # Public task runner (CI and local development)
 ├── flake.nix            # Inputs; outputs are assembled by modules/flake/
 ├── overlays/default.nix # Named additions, modifications, and worktree overlays
 ├── pkgs/default.nix     # Custom package definitions
@@ -230,7 +204,6 @@ dotfiles/
 │   ├── darwin/
 │   │   ├── common.nix         # Minimal shared system and 1Password downgrade guard
 │   │   ├── macbook-pro.nix    # Per-host apps and user features
-│   │   ├── baleen-macbook.nix
 │   │   └── kakaostyle-jito.nix
 │   ├── debian/            # Native Debian preparation and service application
 │   └── windows/           # winget configuration for the Windows side (not Nix)
@@ -261,14 +234,9 @@ dotfiles/
 
 ### Source and secrets boundary
 
-Bootstrap and switch evaluate a temporary snapshot of Git-tracked and unignored
-files, plus the explicitly allowed `modules/flake/hosts.local.nix`. Ignored keys
-and plaintext backups are excluded before Nix copies source into the store.
-Debian validation, readiness checks and native activation also read that snapshot.
-Darwin activation runs from that same snapshot using `--flake .#<host>`, preserving
-the existing sudo command rules. Symlinks are preserved; the snapshot is removed
-on exit. Keep private data
-outside the repository and never track it.
+Nix evaluates the checkout as a Git flake, so only tracked files reach the
+store; ignored keys and plaintext backups never do. Keep private data outside
+the repository and never track it.
 
 ### How a Host Is Built
 
@@ -326,12 +294,12 @@ Create `hosts/darwin/newmachine.nix` with the minimal system import:
 
 Import `../../modules/darwin/system` to select the shared macOS preferences,
 power daemon and cleanup scripts, then declare apps and user features in this
-machine file. Bootstrap registers only the minimal `common.nix` import and
-prepares a valid age identity before reporting readiness.
+machine file. Commit or `git add` both files before running bootstrap on the
+new Mac.
 
 **Pair a Mac with Syncthing**: Macs that enable `modules.programs.syncthing`
-sync `~/wiki`. Run `just syncthing-id` on the new Mac (it writes `syncthingId`
-into its `hosts.nix` entry), commit, `just switch` on each Mac, then add the
+sync `~/wiki`. Run `make syncthing-id` on the new Mac (it writes `syncthingId`
+into its `hosts.nix` entry), commit, `make switch` on each Mac, then add the
 device in the hub's web UI. Devices and folders added in a Mac's web UI are
 removed on the next switch.
 
@@ -343,21 +311,20 @@ removed on the next switch.
 ## Testing
 
 Every check is a Nix derivation that builds if an assertion holds. For development,
-install pre-commit and run `just install-hooks` once. See
+install pre-commit and run `make install-hooks` once. See
 [tests/README.md](tests/README.md) for the contract and helper inventory.
 
 ```bash
-just check            # Evaluate every supported platform; no assertion execution
-just test             # Execute local unit and integration assertions (no KVM needed)
-just test-all         # Evaluate all platforms and execute local assertions
-just test-build       # Alias for just test
-just test-containers  # NixOS VM tests (Linux + /dev/kvm)
+make check            # Evaluate every supported platform; no assertion execution
+make test             # Execute local unit and integration assertions (no KVM needed)
+make test-all         # Evaluate all platforms and execute local assertions
+make test-containers  # NixOS VM tests (Linux + /dev/kvm)
 ```
 
 The NixOS VM tests live in `tests/containers/` (smoke, basic system, services,
 packages) and are registered explicitly in `tests/default.nix`.
 
-CI (`.github/workflows/ci.yml`) runs pre-commit, `just test-build`, and a closure
+CI (`.github/workflows/ci.yml`) runs pre-commit, `make test`, and a closure
 build on Darwin `aarch64-darwin` and standalone Home Manager `x86_64-linux`,
 plus bootstrap tools on `aarch64-linux`, then pushes successful builds to Cachix.
 
@@ -404,7 +371,7 @@ gates the `herdr-app` cask on macOS.
 read a database written by a newer version (`UnknownSchema` in the app log).
 The Darwin package is pinned in `overlays/default.nix`; activation refuses to replace
 a newer installed version with an older one. Update the package version, download
-URL and hash together, build it, then apply with `./switch.sh`. Preserve the
+URL and hash together, build it, then apply with `make switch`. Preserve the
 existing vault data; deleting it does not resolve the version mismatch.
 
 **direnv reports a missing profile:** allow cache regeneration to finish. An
@@ -412,13 +379,13 @@ existing vault data; deleting it does not resolve the version mismatch.
 a successful later entry reports `Using cached dev shell`.
 
 **Build failures:** fix the reported evaluation or build error, then retry
-`./switch.sh --build`. On Linux outside NixOS this builds the selected
+`make build`. On Linux outside NixOS this builds the selected
 standalone Home Manager profile; use `HM_USER` to select a different matching profile.
 
-**Formatting failure in `just test`**: run `just format`, or `just fmt-diff` to
+**Formatting failure in `make test`**: run `make format`, or `make fmt-diff` to
 see the full treefmt diff.
 
-**Container tests fail on macOS**: expected. Use `just test-build` locally and
+**Container tests fail on macOS**: expected. Use `make test` locally and
 leave the VM tests to CI.
 
 ---

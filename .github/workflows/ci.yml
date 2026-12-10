@@ -34,7 +34,7 @@ jobs:
             check-name: Darwin aarch64-darwin
             os: macos-15
             arch: aarch64
-            closure-attr: .#darwinConfigurations.macbook-pro.system
+            closure-attr: .#darwinConfigurations.baleens-MacBook-Pro.system
           - name: Linux Home Manager x86_64-linux
             # Preserve existing required-check names in branch protection.
             check-name: NixOS x86_64-linux
@@ -56,11 +56,6 @@ jobs:
         with:
           cachix-auth-token: ${{ secrets.CACHIX_AUTH_TOKEN }}
 
-      - name: Install pinned task runner
-        run: |
-          runner=$(nix build --inputs-from . 'nixpkgs#just^out' --no-link --print-out-paths --accept-flake-config)
-          echo "$runner/bin" >> "$GITHUB_PATH"
-
       - name: Install pre-commit
         run: |
           if command -v pre-commit &> /dev/null; then
@@ -76,7 +71,7 @@ jobs:
           path: ~/.cache/pre-commit
           key: pre-commit-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.pre-commit-config.yaml') }}
 
-      # The `test` hook is `just check`, which the next step runs anyway.
+      # The `test` hook is `make check`, which the next step runs anyway.
       - name: Run pre-commit hooks
         env:
           SKIP: test,test-all
@@ -90,7 +85,7 @@ jobs:
           echo "Environment info:"
           echo "  - TEST_USER: $TEST_USER"
           echo "  - RUNNER_OS: $RUNNER_OS"
-          just check || {
+          make check || {
             echo "Platform evaluation failed"
             exit 1
           }
@@ -104,24 +99,19 @@ jobs:
           # On main, push everything the assertion build produces so the next
           # run substitutes it instead of rebuilding. PRs have no push token.
           if [ "$PUSH_TO_CACHIX" = "true" ]; then
-            cachix watch-exec baleen-nix -- just test
+            cachix watch-exec baleen-nix -- make test
           else
-            just test
+            make test
           fi
 
       - name: Run VM tests when KVM is usable
         shell: bash
         run: |
           if [ "$(uname -s)" = Linux ] && [ -r /dev/kvm ] && [ -w /dev/kvm ]; then
-            just test-containers
+            make test-containers
           else
             echo 'VM tests skipped: usable Linux KVM is unavailable.'
           fi
-
-      - name: Test secrets backup
-        run: |
-          echo "Testing secrets backup (dry-run)..."
-          just --dry-run secrets-backup
 
       - name: Build closure
         if: matrix.check-name == 'NixOS x86_64-linux' || github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/')

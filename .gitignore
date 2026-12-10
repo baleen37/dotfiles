@@ -3,7 +3,6 @@ result
 result-*
 
 # Machine-local host written by install.sh
-modules/flake/hosts.local.nix
 
 # Nix direnv
 .direnv/
@@ -79,7 +78,6 @@ coverage/
 .private-journal/
 .omc/state/
 
-# Bootstrap identities and unencrypted legacy backups must never enter Git.
-backup.tar.gz
+# Bootstrap identities must never enter Git.
 keys.txt
 .age-key.*

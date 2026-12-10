@@ -8,16 +8,16 @@ activate the developer's real host configuration.
 
 ```bash
 nix develop
-just check            # Evaluate the entire supported platform matrix
-just test             # Execute local unit and integration assertions
-just test-containers  # Boot the four NixOS VM suites
+make check            # Evaluate the entire supported platform matrix
+make test             # Execute local unit and integration assertions
+make test-containers  # Boot the four NixOS VM suites
 ```
 
-`just test` does not depend on KVM and never silently becomes evaluation-only.
-`just check` does not execute build-time assertions. `just test-all` combines
+`make test` does not depend on KVM and never silently becomes evaluation-only.
+`make check` does not execute build-time assertions. `make test-all` combines
 those two commands; VM execution remains explicit.
 
-`just test-containers` requires Linux and readable and writable `/dev/kvm`.
+`make test-containers` requires Linux and readable and writable `/dev/kvm`.
 It fails with an explanation when that requirement is not met, instead of
 reporting an evaluation as a successful VM run. CI evaluates all supported
 platforms, builds assertions separately, and runs VMs where KVM is usable.
@@ -46,8 +46,8 @@ Do not introduce environment-dependent Nix evaluation for test users.
 ## Adding and diagnosing tests
 
 Add a VM configuration under `tests/containers/` and register it in
-`containerTests` in `tests/default.nix`. Add its check to the runner's explicit
-VM build list in `scripts/check.sh`. Use the existing fixtures as the starting
+`containerTests` in `tests/default.nix`. Add its check to the `test-containers`
+target's VM list in the `Makefile`. Use the existing fixtures as the starting
 point, and assert observable service or command behavior rather than only
 configuration text.
 
@@ -57,7 +57,6 @@ For a single existing, tracked check:
 nix build '.#checks.x86_64-linux.container-basic' --no-link --print-build-logs
 ```
 
-The just runner uses a filtered source snapshot, so new untracked, unignored
-files are included without staging. Personal `hosts.local.nix` is excluded from
-matrix verification. Report evaluation, assertion execution, and actual VM
+The runner evaluates the Git flake, so `git add` new files before running it.
+Report evaluation, assertion execution, and actual VM
 boot results separately; a missing builder or unusable KVM is not a passing VM test.

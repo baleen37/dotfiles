@@ -25,7 +25,7 @@ def bootstrap(config, key_file, key_ref):
     # Joining the tailnet is a once-per-host step (docs/adr/0005); it needs tailscaled running.
     root(["systemctl", "enable", "--now", "tailscaled.service"])
     remote_access("debian-enroll", key_file, "Tailscale enrollment failed")
-    print("Bootstrap finished. Apply separately: ./switch.sh")
+    print("Bootstrap finished. Apply separately: make switch")
 
 
 def remote_access(mode, key_file, failure):
@@ -48,7 +48,7 @@ def check_secrets(key_file):
 
 
 def preflight(config, key_file):
-    """Read-only native readiness, also called before Home Manager activation."""
+    """Read-only native readiness checked before any native change."""
     validate_declaration(config)
     policy = load_policy(REPO / "hosts/syncthing.json")
     required = ("age-keygen", "sops", "systemctl", "syncthing", "rustdesk", "tailscale")
@@ -71,20 +71,10 @@ def apply(config, key_file):
 def main():
     config = json.loads((REPO / "hosts/remote-access.json").read_text())
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=["bootstrap", "switch", "check"])
-    parser.add_argument("--build", action="store_true")
+    parser.add_argument("mode", choices=["bootstrap", "switch"])
     args = parser.parse_args()
     key_file = Path(os.environ.get("SOPS_AGE_KEY_FILE", Path.home() / ".config/sops/age/keys.txt"))
-    if args.build and args.mode != "switch":
-        parser.error("--build is only valid with switch")
-    if args.build:
-        validate_declaration(config)
-        load_policy(REPO / "hosts/syncthing.json")
-        print("Debian native declarations valid; no keys read or host changes made.")
-    elif args.mode == "check":
-        preflight(config, key_file)
-        print("Debian native readiness checked; no host changes made.")
-    elif args.mode == "bootstrap":
+    if args.mode == "bootstrap":
         key_ref = os.environ.get("DOTFILES_AGE_KEY_REF", config["ageKeyRef"])
         if not key_ref.startswith("op://"):
             raise RuntimeError("DOTFILES_AGE_KEY_REF must be a 1Password reference")

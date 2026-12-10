@@ -7,13 +7,12 @@ pkgs.runCommand "setup-script-scenarios"
       pkgs.age
       pkgs.sops
       pkgs.jq
-      pkgs.git
       pkgs.shellcheck
       pkgs.python3
     ];
   }
   ''
-    shellcheck --severity=warning -e SC1091,SC1090 ${../../bootstrap.sh} ${../../switch.sh} ${../../scripts/lib/setup.sh} ${../../scripts/lib/flake-source.sh} ${../../hosts/debian/apply.sh}
+    shellcheck --severity=warning -e SC1091,SC1090 ${../../bootstrap.sh} ${../../hosts/debian/apply.sh}
     bash ${./setup-scripts.sh} ${../..}
     DOTFILES_TEST_REPO=${../..} python3 ${./debian-setup.py}
     touch "$out"

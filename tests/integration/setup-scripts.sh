@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Exercise the public CLI with synthetic secrets and external-command doubles.
+# Exercise bootstrap.sh with synthetic secrets and external-command doubles.
 set -euo pipefail
 repo=$1
 workspace=$(mktemp -d)
@@ -12,31 +12,22 @@ cleanup() {
   exit "$status"
 }
 trap cleanup EXIT
-mkdir -p "$workspace/repo/scripts/lib" "$workspace/tools/bin" "$workspace/bin"
-cp "$repo/bootstrap.sh" "$repo/switch.sh" "$workspace/repo/"
-cp "$repo/scripts/lib/setup.sh" "$repo/scripts/lib/macos-app-management.js" "$repo/scripts/lib/flake-source.sh" "$repo/scripts/lib/identity.py" "$workspace/repo/scripts/lib/"
-# Select the platform independently of the machine running these scenarios.
+mkdir -p "$workspace/repo/scripts/lib" "$workspace/repo/hosts/debian" "$workspace/tools/bin" "$workspace/bin" "$workspace/etc/nix"
+cp "$repo/scripts/lib/identity.py" "$workspace/repo/scripts/lib/"
+stub_shell=$(command -v bash)
+# Redirect every host path bootstrap touches into the workspace.
+sed -e "s@/etc/os-release@$workspace/os-release@g" \
+  -e "s@/run/current-system@$workspace/current-system@g" \
+  -e "s@/etc/bashrc /etc/zshrc /etc/zprofile /etc/nix/nix.custom.conf@$workspace/etc/bashrc $workspace/etc/zshrc $workspace/etc/zprofile $workspace/etc/nix/nix.custom.conf@" \
+  -e "s@/bin/bash -s@$stub_shell -s@g" \
+  "$repo/bootstrap.sh" > "$workspace/repo/bootstrap.sh"
 printf 'ID=test\n' > "$workspace/os-release"
-chmod u+w "$workspace/repo/scripts/lib/setup.sh"
-sed "s@/etc/os-release@$workspace/os-release@g" "$repo/scripts/lib/setup.sh" > "$workspace/repo/scripts/lib/setup.sh"
 for command in age-keygen sops jq ln; do
   ln -s "$(command -v "$command")" "$workspace/tools/bin/$command"
 done
-# Use an actual Git index: source filtering is part of the public CLI contract.
-printf 'keys.txt\nbackup.tar.gz\nprivate/\nmodules/flake/hosts.local.nix\n' > "$workspace/repo/.gitignore"
-git init --quiet "$workspace/repo"
-git -C "$workspace/repo" add .
-printf 'synthetic ignored identity\n' > "$workspace/repo/keys.txt"
-printf 'synthetic ignored backup\n' > "$workspace/repo/backup.tar.gz"
-mkdir -p "$workspace/repo/private" "$workspace/repo/modules/flake"
-printf 'synthetic private data\n' > "$workspace/repo/private/token"
-printf '{ ... }: {}\n' > "$workspace/repo/modules/flake/hosts.local.nix"
-printf '{ ... }: {}\n' > "$workspace/repo/new-module.nix"
-ln -s keys.txt "$workspace/repo/ignored-target-link"
 export DOTFILES_AGE_KEY_REF=op://test/identity/key
 export TEST_TOOLS="$workspace/tools" TEST_STATE="$workspace"
 export PATH="$workspace/bin:$PATH"
-stub_shell=$(command -v bash)
 write_stub() {
   {
     printf '#!%s\n' "$stub_shell"
@@ -53,53 +44,23 @@ STUB
 write_stub "$workspace/bin/hostname" << 'STUB'
 echo test-host
 STUB
-write_stub "$workspace/bin/just" << 'STUB'
-touch "$TEST_STATE/just-called"
-echo 'bootstrap/switch must not depend on just' >&2
+write_stub "$workspace/bin/make" << 'STUB'
+touch "$TEST_STATE/make-called"
+echo 'bootstrap must not depend on make' >&2
 exit 97
 STUB
-cp "$workspace/bin/id" "$workspace/tools/bin/id"
 write_stub "$workspace/bin/nix" << 'STUB'
 set -euo pipefail
 printf '%s\n' "$*" >> "$TEST_STATE/nix.log"
-for arg in "$@"; do
-  if [[ "$arg" = path:*#* ]]; then
-    source=${arg#path:}
-    source=${source%%#*}
-    [ "$source" != "$TEST_STATE/repo" ]
-    [ ! -e "$source/keys.txt" ] && [ ! -e "$source/backup.tar.gz" ] && [ ! -e "$source/private" ]
-    [ -f "$source/new-module.nix" ] && [ -f "$source/modules/flake/hosts.local.nix" ]
-    [ -L "$source/ignored-target-link" ]
-    printf '%s\n' "$source" > "$TEST_STATE/source-path"
-  fi
-done
-if [[ "$*" == *'bootstrap-tools'* ]]; then
-  [ "${TEST_BUILD_FAIL:-0}" = 0 ] || exit 23
-  while [ "$#" -gt 0 ]; do
-    if [ "$1" = --out-link ]; then ln -sfn "$TEST_TOOLS" "$2"; break; fi
-    shift
-  done
-elif [[ "$*" == *'dotfiles.setup.appManagementRequired'* ]]; then echo "${TEST_APP_MANAGEMENT_REQUIRED:-true}"
+if [[ " $* " == *' shell '* ]]; then
+  while [ "$1" != -c ]; do shift; done
+  shift
+  PATH="$TEST_TOOLS/bin:$PATH" exec "$@"
 elif [[ "$*" == *'dotfiles.setup.homebrewRequired'* ]]; then
   [ "${TEST_HOMEBREW_EVAL_FAIL:-0}" = 0 ] || exit 23
   echo false
-elif [[ "$*" == *'builtins.hasAttr'* ]]; then echo true
-elif [[ "$*" == *'#homeConfigurations --apply'* ]]; then echo testuser-linux
-elif [[ "$*" == *'.pkgs.stdenv.hostPlatform.system'* ]]; then
-  if [ -n "${TEST_HOME_SYSTEM:-}" ]; then echo "$TEST_HOME_SYSTEM"
-  elif [ "$(uname -s)" = Darwin ]; then echo aarch64-darwin
-  else echo x86_64-linux
-  fi
-elif [[ "$*" == *'home.username'* ]]; then echo testuser
-elif [[ "$*" == *'sops.age.keyFile'* ]]; then echo "$HOME/.config/sops/age/keys.txt"
 elif [[ "$*" == *'modules.secrets.prepareIdentity'* ]]; then echo "$TEST_TOOLS"
 elif [[ "$*" == *'dotfiles.setup.tailscaleEnroll'* ]]; then echo "$TEST_TOOLS"
-elif [[ "$*" == *'modules.secrets.preflight'* ]]; then
-  if [ "${TEST_SOURCE_MUTATION:-0}" = 1 ]; then
-    printf 'changed after preflight\n' > "$TEST_STATE/repo/new-module.nix"
-  fi
-  echo "$TEST_TOOLS"
-elif [[ "$*" == *'activationPackage'* ]]; then echo "$TEST_STATE/activation"
 elif [[ "$*" == *'.system'* ]]; then echo "$TEST_STATE/system"
 else echo 'unexpected nix invocation' >&2; exit 19
 fi
@@ -127,11 +88,13 @@ STUB
 write_stub "$workspace/tools/bin/dotfiles-secrets-check" << 'STUB'
 set -euo pipefail
 key=${1:-$HOME/.config/sops/age/keys.txt}
-[ -s "$key" ] || { echo 'run ./bootstrap.sh' >&2; exit 1; }
+[ -s "$key" ] || { echo 'run make bootstrap' >&2; exit 1; }
 age-keygen -y "$key" >/dev/null
 SOPS_AGE_KEY_FILE="$key" SOPS_GPG_EXEC=false sops --decrypt "$TEST_STATE/secret.yaml" >/dev/null
 STUB
+# The real package carries its tools; the double gets them from PATH.
 write_stub "$workspace/tools/bin/dotfiles-identity-prepare" << 'STUB'
+export PATH="$TEST_TOOLS/bin:$PATH"
 exec python3 "$TEST_STATE/repo/scripts/lib/identity.py" prepare \
   "$HOME/.config/sops/age/keys.txt" "$DOTFILES_AGE_KEY_REF" \
   "$TEST_TOOLS/bin/dotfiles-secrets-check"
@@ -139,17 +102,17 @@ STUB
 write_stub "$workspace/tools/bin/dotfiles-tailscale-enroll" << 'STUB'
 touch "$TEST_STATE/tailscale-enrolled"
 STUB
-mkdir -p "$workspace/activation"
-write_stub "$workspace/activation/activate" << 'STUB'
-touch "$TEST_STATE/activated"
+write_stub "$workspace/repo/hosts/debian/apply.sh" << 'STUB'
+set -euo pipefail
+printf '%s\n' "$*" >> "$TEST_STATE/debian.log"
+command -v sops > /dev/null
 STUB
-chmod +x "$workspace/bin/"* "$workspace/tools/bin/id" "$workspace/tools/bin/op" "$workspace/tools/bin/dotfiles-secrets-check" "$workspace/tools/bin/dotfiles-tailscale-enroll" "$workspace/activation/activate"
 age-keygen -o "$workspace/identity" 2> /dev/null
 recipient=$(age-keygen -y "$workspace/identity")
 printf 'token: synthetic-value\n' > "$workspace/plain.yaml"
 sops --encrypt --age "$recipient" --input-type yaml --output-type yaml "$workspace/plain.yaml" > "$workspace/secret.yaml"
 export TEST_IDENTITY="$workspace/identity"
-export HOME="$workspace/home" XDG_CACHE_HOME="$workspace/cache" HM_USER=testuser
+export HOME="$workspace/home" XDG_CACHE_HOME="$workspace/cache"
 mkdir -p "$HOME"
 cd "$workspace/repo"
 expect_failure() {
@@ -158,14 +121,7 @@ expect_failure() {
     exit 1
   fi
 }
-# A missing bootstrap must not reach activation.
-expect_failure bash ./switch.sh
-[ ! -e "$workspace/activated" ]
-# Dependency installation failure and a missing op never report readiness.
-export TEST_BUILD_FAIL=1
-expect_failure bash ./bootstrap.sh
-[ ! -e "$HOME/.config/sops/age/keys.txt" ]
-export TEST_BUILD_FAIL=0
+# A missing op, an empty key or a failed read never report readiness.
 mv "$workspace/tools/bin/op" "$workspace/tools/bin/op.disabled"
 expect_failure bash ./bootstrap.sh
 [ ! -e "$HOME/.config/sops/age/keys.txt" ]
@@ -174,7 +130,6 @@ export TEST_EMPTY_KEY=1
 expect_failure bash ./bootstrap.sh
 [ ! -e "$HOME/.config/sops/age/keys.txt" ]
 export TEST_EMPTY_KEY=0
-# Failed op reads never leave an apparently installed key.
 export TEST_OP_FAIL=1
 expect_failure bash ./bootstrap.sh
 [ ! -e "$HOME/.config/sops/age/keys.txt" ]
@@ -203,11 +158,9 @@ for race in directory symlink file; do
   fi
 done
 unset TEST_KEY_RACE
-# Fresh installation and first activation must work with neither nix nor just
-# initially on PATH. Only the external installer is replaced; the real public
-# entrypoints still perform download verification, tool preparation and checks.
+# A fresh machine has neither nix nor make on PATH. Only the external installer
+# is replaced; the real script still verifies the download before running it.
 cp bootstrap.sh "$workspace/bootstrap.saved"
-cp scripts/lib/setup.sh "$workspace/setup.saved"
 mkdir -p "$workspace/cold-bin" "$workspace/cold-tmp"
 cp "$workspace/bin/nix" "$workspace/nix-template"
 write_stub "$workspace/installer.sh" << 'STUB'
@@ -217,10 +170,10 @@ cp "$TEST_STATE/nix-template" "$TEST_STATE/cold-bin/nix"
 touch "$TEST_STATE/nix-installed"
 STUB
 digest=$(sha256sum "$workspace/installer.sh" | cut -d' ' -f1)
-chmod u+w bootstrap.sh scripts/lib/setup.sh
-sed "s/^NIX_INSTALLER_SHA256=.*/NIX_INSTALLER_SHA256=$digest/" "$workspace/bootstrap.saved" > bootstrap.sh
-sed "s@/nix/var/nix/profiles/default@$workspace/absent-nix-profile@g" "$workspace/setup.saved" > scripts/lib/setup.sh
-for command in bash sh dirname basename mktemp mkdir cp chmod rm git cut tee touch ln python3 sha256sum uname id hostname; do
+sed -e "s/^NIX_INSTALLER_SHA256=.*/NIX_INSTALLER_SHA256=$digest/" \
+  -e "s@/nix/var/nix/profiles/default@$workspace/absent-nix-profile@g" \
+  "$workspace/bootstrap.saved" > bootstrap.sh
+for command in bash sh dirname basename mktemp mkdir cp chmod rm cut tee touch ln python3 sha256sum uname id hostname; do
   ln -s "$(command -v "$command")" "$workspace/cold-bin/$command"
 done
 write_stub "$workspace/cold-bin/curl" << 'STUB'
@@ -239,147 +192,43 @@ STUB
 (
   export PATH="$workspace/cold-bin" TMPDIR="$workspace/cold-tmp"
   ! command -v nix
-  ! command -v just
+  ! command -v make
   bash ./bootstrap.sh > "$workspace/output" 2>&1
   [ -f "$workspace/nix-installed" ]
-  [ ! -e "$workspace/activated" ]
-  ! command -v just
-  bash ./switch.sh --build > "$workspace/output" 2>&1
-  [ ! -e "$workspace/activated" ]
-  bash ./switch.sh > "$workspace/output" 2>&1
-  [ -f "$workspace/activated" ]
-  ! command -v just
 )
-rm "$workspace/activated"
 cp "$workspace/bootstrap.saved" bootstrap.sh
-cp "$workspace/setup.saved" scripts/lib/setup.sh
-bash ./bootstrap.sh > "$workspace/output" 2>&1
-[ ! -e "$workspace/activated" ]
 cmp "$workspace/identity" "$HOME/.config/sops/age/keys.txt"
 [ "$(stat -c %a "$HOME/.config/sops/age/keys.txt" 2> /dev/null || stat -f %Lp "$HOME/.config/sops/age/keys.txt")" = 600 ]
+# Standalone Linux selects <user>-linux unless HM_USER names another profile.
+grep -q 'homeConfigurations\."testuser-linux"\.config' "$workspace/nix.log"
+: > "$workspace/nix.log"
+HM_USER=other bash ./bootstrap.sh > "$workspace/output" 2>&1
+grep -q 'homeConfigurations\."other"\.config' "$workspace/nix.log"
 # Existing valid keys work even when op is unavailable; they are never replaced.
 export TEST_OP_FAIL=1
 bash ./bootstrap.sh > "$workspace/output" 2>&1
 cmp "$workspace/identity" "$HOME/.config/sops/age/keys.txt"
-bash ./switch.sh --build > "$workspace/output" 2>&1
-[ ! -e "$workspace/activated" ]
-bash ./switch.sh > "$workspace/output" 2>&1
-[ -f "$workspace/activated" ]
-rm "$workspace/activated"
-# Build-only is keyless; normal switch still refuses a missing identity.
-mv "$HOME/.config/sops/age/keys.txt" "$workspace/key.saved"
-bash ./switch.sh --build > "$workspace/output" 2>&1
-expect_failure bash ./switch.sh
-mv "$workspace/key.saved" "$HOME/.config/sops/age/keys.txt"
-# Standalone defaults must follow the platform, not just the login name.
-unset HM_USER
-: > "$workspace/nix.log"
-bash ./bootstrap.sh > "$workspace/output" 2>&1
-bash ./switch.sh --build > "$workspace/output" 2>&1
-grep -q 'homeConfigurations\."testuser-linux"\.activationPackage' "$workspace/nix.log"
-export HM_USER=testuser TEST_HOME_SYSTEM=aarch64-darwin
-: > "$workspace/nix.log"
-expect_failure bash ./bootstrap.sh
-grep -q 'targets aarch64-darwin' "$workspace/output"
-expect_failure bash ./switch.sh --build
-grep -q 'targets aarch64-darwin' "$workspace/output"
-! grep -q 'activationPackage' "$workspace/nix.log"
-unset TEST_HOME_SYSTEM
+export TEST_OP_FAIL=0
+cp "$HOME/.config/sops/age/keys.txt" "$workspace/key.saved"
 printf 'invalid\n' > "$HOME/.config/sops/age/keys.txt"
 expect_failure bash ./bootstrap.sh
-expect_failure bash ./switch.sh
-[ ! -e "$workspace/activated" ]
-expect_failure bash ./bootstrap.sh --unknown
-expect_failure bash ./switch.sh --age-key-ref op://test/identity/key
-for script in bootstrap switch; do
-  for argument in --home --check --age-key-file --help macbook-pro ''; do
-    expect_failure bash "./$script.sh" "$argument"
-  done
+cp "$workspace/key.saved" "$HOME/.config/sops/age/keys.txt"
+for argument in --unknown --home --check --age-key-file --help macbook-pro ''; do
+  expect_failure bash ./bootstrap.sh "$argument"
 done
-# Debian must run both backends, while --build must activate neither.
-cp "$workspace/identity" "$HOME/.config/sops/age/keys.txt"
-mkdir -p hosts/debian
-write_stub hosts/debian/apply.sh << 'STUB'
-set -euo pipefail
-printf '%s\n' "$*" >> "$TEST_STATE/debian.log"
-[ "${TEST_DEBIAN_FAIL:-}" != "$*" ] || exit 23
-source_root=$(cd "$(dirname "$0")/../.." && pwd -P)
-[ "$source_root" = "$(cat "$TEST_STATE/source-path")" ]
-if [ "${TEST_SOURCE_MUTATION:-0}" = 1 ]; then
-  cmp "$TEST_STATE/expected-module" "$source_root/new-module.nix"
-fi
-if [ "$*" = check ]; then
-  [ ! -e "$TEST_STATE/activated" ]
-fi
-if [ "$*" = switch ]; then
-  [ -f "$TEST_STATE/activated" ]
-fi
-STUB
+# Debian hands identity and native packages to its backend, with tools on PATH.
 printf 'ID=debian\n' > "$workspace/os-release"
 bash ./bootstrap.sh > "$workspace/output" 2>&1
 grep -qx bootstrap "$workspace/debian.log"
-[ ! -e "$workspace/activated" ]
-: > "$workspace/debian.log"
-: > "$workspace/nix.log"
-bash ./switch.sh --build > "$workspace/output" 2>&1
-grep -qx 'switch --build' "$workspace/debian.log"
-grep -q 'activationPackage' "$workspace/nix.log"
-[ ! -e "$workspace/activated" ]
-bash ./switch.sh > "$workspace/output" 2>&1
-[ -f "$workspace/activated" ]
-grep -qx switch "$workspace/debian.log"
-rm "$workspace/activated"
-export TEST_DEBIAN_FAIL='switch --build'
-: > "$workspace/nix.log"
-expect_failure bash ./switch.sh
-[ ! -e "$workspace/activated" ]
-! grep -q 'activationPackage' "$workspace/nix.log"
-# Native readiness failure must happen before a Home Manager build/activation.
-export TEST_DEBIAN_FAIL=check
-: > "$workspace/nix.log"
-expect_failure bash ./switch.sh
-[ ! -e "$workspace/activated" ]
-! grep -q 'activationPackage' "$workspace/nix.log"
-# An activation failure cannot roll back HM; the report must say what completed.
-export TEST_DEBIAN_FAIL=switch
-expect_failure bash ./switch.sh
-[ -f "$workspace/activated" ]
-grep -q 'Home Manager completed, but Debian native activation failed' "$workspace/output"
-rm "$workspace/activated"
-unset TEST_DEBIAN_FAIL
-# Edits during HM preflight must not change native code/declarations.
-cp new-module.nix "$workspace/expected-module"
-export TEST_SOURCE_MUTATION=1
-bash ./switch.sh > "$workspace/output" 2>&1
-[ -f "$workspace/activated" ]
-grep -qx 'changed after preflight' new-module.nix
-rm "$workspace/activated"
-cp "$workspace/expected-module" new-module.nix
-unset TEST_SOURCE_MUTATION
+grep -q 'bootstrap-tools' "$workspace/nix.log"
 printf 'ID=test\n' > "$workspace/os-release"
-# Drive the Darwin system branch while sudo is a recording-only double.
-cp "$workspace/identity" "$HOME/.config/sops/age/keys.txt"
-cp switch.sh "$workspace/switch.platform-saved"
-chmod u+w switch.sh
-sed "s@/run/current-system@$workspace/current-system@g" "$workspace/switch.platform-saved" > switch.sh
-chmod u+w scripts/lib/flake-source.sh
-sed "s@/run/current-system@$workspace/current-system@g" "$repo/scripts/lib/flake-source.sh" > scripts/lib/flake-source.sh
-mkdir -p "$workspace/current-system/sw/bin"
-write_stub "$workspace/current-system/sw/bin/darwin-rebuild" << 'STUB'
-exit 0
-STUB
+# Darwin, with sudo as a recording-only double unless told to execute.
 write_stub "$workspace/bin/uname" << 'STUB'
 if [ "${1:-}" = -m ]; then echo arm64; else echo Darwin; fi
 STUB
 write_stub "$workspace/bin/sudo" << 'STUB'
 printf '%s\n' "$*" >> "$TEST_STATE/sudo.log"
 [ "${TEST_SUDO_FAIL:-0}" = 0 ] || exit 1
-if [[ "$*" = *darwin-rebuild* ]]; then
-  [ "$(pwd -P)" = "$(cat "$TEST_STATE/source-path")" ]
-  if [ "${TEST_SOURCE_MUTATION:-0}" = 1 ]; then
-    cmp "$TEST_STATE/expected-module" new-module.nix
-  fi
-fi
 if [ "${TEST_SUDO_EXECUTE:-0}" = 1 ]; then
   while [ "$#" -gt 0 ]; do
     case "$1" in
@@ -390,25 +239,17 @@ if [ "${TEST_SUDO_EXECUTE:-0}" = 1 ]; then
   done
 fi
 STUB
-write_stub "$workspace/bin/osascript" << 'STUB'
-printf '%s\n' "$*" >> "$TEST_STATE/permissions.log"
-[ "${TEST_PERMISSION_STATUS:-granted}" != error ] || exit 9
-printf '%s\n' "${TEST_PERMISSION_STATUS:-granted}"
-STUB
-write_stub "$workspace/bin/open" << 'STUB'
-printf '%s\n' "$*" >> "$TEST_STATE/settings.log"
-[ "${TEST_SETTINGS_FAIL:-0}" = 0 ]
-STUB
-chmod +x "$workspace/bin/"*
 write_stub "$workspace/bin/xcode-select" << 'STUB'
 [ "$1" = -p ] && [ "${TEST_CLT_MISSING:-0}" = 0 ]
 STUB
-chmod +x "$workspace/bin/xcode-select"
-# With prerequisites installed, repeated bootstrap must never request sudo.
-export TEST_APP_MANAGEMENT_REQUIRED=false
-rm -f "$workspace/tailscale-enrolled"
+mkdir -p "$workspace/current-system/sw/bin"
+write_stub "$workspace/current-system/sw/bin/darwin-rebuild" << 'STUB'
+touch "$TEST_STATE/rebuilt-again"
+STUB
+# An activated Mac with prerequisites installed never requests sudo.
 bash ./bootstrap.sh > "$workspace/output" 2>&1
 [ ! -e "$workspace/sudo.log" ]
+[ ! -e "$workspace/rebuilt-again" ]
 cmp "$workspace/identity" "$HOME/.config/sops/age/keys.txt"
 # A Mac joins the tailnet in bootstrap, once per machine (docs/adr/0005).
 [ -e "$workspace/tailscale-enrolled" ]
@@ -420,82 +261,26 @@ grep -q 'administrator authentication failed' "$workspace/output"
 grep -q -- '-v' "$workspace/sudo.log"
 rm "$workspace/sudo.log"
 export TEST_CLT_MISSING=0 TEST_SUDO_FAIL=0
-export TEST_APP_MANAGEMENT_REQUIRED=true
-# Required macOS consent is checked before any build, secret read or sudo.
-for status in denied unknown error; do
-  export TEST_PERMISSION_STATUS=$status
-  : > "$workspace/nix.log"
-  expect_failure bash ./switch.sh
-  grep -q 'macOS permission preflight incomplete' "$workspace/output"
-  grep -q 'Privacy_AppBundles' "$workspace/settings.log"
-  [ ! -e "$workspace/sudo.log" ]
-  ! grep -q ' build ' "$workspace/nix.log"
-  [ ! -e "$workspace/activated" ]
-done
-# A settings-launch failure must retain the manual instructions and stop.
-export TEST_SETTINGS_FAIL=1
-expect_failure bash ./switch.sh
-grep -q 'Could not open System Settings' "$workspace/output"
-grep -q 'Privacy_AppBundles' "$workspace/output"
-[ ! -e "$workspace/sudo.log" ]
-export TEST_SETTINGS_FAIL=0
-# Bootstrap checks an existing Nix host before sudo, CLT or downloads.
-: > "$workspace/nix.log"
-expect_failure bash ./bootstrap.sh
-[ ! -e "$workspace/sudo.log" ]
-! grep -q ' build ' "$workspace/nix.log"
-# Build-only, standalone HM and minimal hosts need no app-management consent.
-rm "$workspace/permissions.log" "$workspace/settings.log"
-bash ./switch.sh --build > "$workspace/output" 2>&1
-[ ! -e "$workspace/permissions.log" ]
-[ ! -e "$workspace/settings.log" ]
-export TEST_APP_MANAGEMENT_REQUIRED=false
-bash ./switch.sh > "$workspace/output" 2>&1
-[ ! -e "$workspace/permissions.log" ]
-[ ! -e "$workspace/settings.log" ]
-rm "$workspace/sudo.log"
-export TEST_APP_MANAGEMENT_REQUIRED=true TEST_PERMISSION_STATUS=granted
-bash ./switch.sh > "$workspace/output" 2>&1
-grep -q 'darwin-rebuild.*switch --flake' "$workspace/sudo.log"
-# Switch never joins the tailnet; that stays in bootstrap.
-[ ! -e "$workspace/tailscale-enrolled" ]
-[ ! -e "$workspace/activated" ]
-[ ! -e "$(cat "$workspace/source-path")" ]
-# Changing the checkout after preflight cannot change the activated source.
-cp new-module.nix "$workspace/expected-module"
-export TEST_SOURCE_MUTATION=1
-bash ./switch.sh > "$workspace/output" 2>&1
-grep -qx 'changed after preflight' new-module.nix
-cp "$workspace/expected-module" new-module.nix
-unset TEST_SOURCE_MUTATION
-# Evaluation failures must not be mistaken for a disabled Homebrew module.
-rm "$workspace/sudo.log"
+# An unregistered or broken host stops before any sudo.
 export TEST_HOMEBREW_EVAL_FAIL=1
 expect_failure bash ./bootstrap.sh
-grep -q 'cannot evaluate Homebrew requirements' "$workspace/output"
-expect_failure bash ./switch.sh
-grep -q 'cannot evaluate Homebrew requirements' "$workspace/output"
+grep -q 'register it in modules/flake/hosts.nix' "$workspace/output"
 [ ! -e "$workspace/sudo.log" ]
 export TEST_HOMEBREW_EVAL_FAIL=0
-# First installation must restore only its own backups if activation fails.
-cp switch.sh "$workspace/switch.saved"
-chmod u+w switch.sh
-sed -e "s@$workspace/current-system@$workspace/absent-system@g" \
-  -e "s@/etc/@$workspace/etc/@g" \
-  -e "s@/bin/bash -s@$stub_shell -s@g" "$workspace/switch.saved" > switch.sh
-mkdir -p "$workspace/etc/nix" "$workspace/system/sw/bin"
+# The first activation restores only its own /etc backups if it fails.
+mv "$workspace/current-system" "$workspace/current-system.saved"
+mkdir -p "$workspace/system/sw/bin"
+write_stub "$workspace/system/sw/bin/darwin-rebuild" << 'STUB'
+printf '%s\n' "$*" >> "$TEST_STATE/first-activation.log"
+[ "${TEST_ACTIVATION_FAIL:-0}" = 0 ] || exit 42
+STUB
 for file in bashrc zshrc zprofile nix/nix.custom.conf; do
   printf 'original %s\n' "$file" > "$workspace/etc/$file"
 done
 printf 'pre-existing backup\n' > "$workspace/etc/zprofile.before-nix-darwin"
-write_stub "$workspace/system/sw/bin/darwin-rebuild" << 'STUB'
-[ "${TEST_ACTIVATION_FAIL:-0}" = 0 ] || exit 42
-STUB
-chmod +x "$workspace/system/sw/bin/darwin-rebuild"
 export TEST_SUDO_EXECUTE=1 TEST_ACTIVATION_FAIL=1
-: > "$workspace/sudo.log"
-expect_failure bash ./switch.sh
-[ "$(wc -l < "$workspace/sudo.log" | tr -d ' ')" = 1 ]
+expect_failure bash ./bootstrap.sh
+grep -qx 'switch --flake .#test-host' "$workspace/first-activation.log"
 for file in bashrc zshrc zprofile nix/nix.custom.conf; do
   grep -qx "original $file" "$workspace/etc/$file"
 done
@@ -507,24 +292,16 @@ done
 for file in bashrc zshrc nix/nix.custom.conf; do
   cp "$workspace/etc/$file" "$workspace/etc/$file.before-nix-darwin"
 done
-expect_failure bash ./switch.sh
+expect_failure bash ./bootstrap.sh
 ! grep -q 'unbound variable' "$workspace/output"
-[ ! -e "$(cat "$workspace/source-path")" ]
 # A successful activation retains backups instead of rolling back.
 for file in bashrc zshrc zprofile nix/nix.custom.conf; do
   rm "$workspace/etc/$file.before-nix-darwin"
 done
 export TEST_ACTIVATION_FAIL=0
-bash ./switch.sh > "$workspace/output" 2>&1
+bash ./bootstrap.sh > "$workspace/output" 2>&1
 for file in bashrc zshrc zprofile nix/nix.custom.conf; do
   grep -qx "original $file" "$workspace/etc/$file.before-nix-darwin"
 done
-export TEST_SUDO_EXECUTE=0
-cp "$workspace/switch.saved" switch.sh
-# The ignored exception may not point at an arbitrary private file.
-mv "$workspace/repo/modules/flake/hosts.local.nix" "$workspace/registry.saved"
-ln -s "$workspace/identity" "$workspace/repo/modules/flake/hosts.local.nix"
-expect_failure bash ./switch.sh --build
-grep -q 'local host registry must be a regular file' "$workspace/output"
-[ ! -e "$workspace/just-called" ]
-echo 'PASS: bootstrap/switch without just, fresh Nix preparation, secrets, filtered source, cleanup, build-only and permission scenarios'
+[ ! -e "$workspace/make-called" ]
+echo 'PASS: bootstrap without make, fresh Nix preparation, identity, Debian hand-off and first Darwin activation'
