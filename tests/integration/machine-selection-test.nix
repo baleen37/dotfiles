@@ -83,7 +83,7 @@ in
           "visual-studio-code"
         ]
       ) disabled.homebrew.casks)
-      && !(disabledHome.home.file ? ".config/karabiner/karabiner.json")
+      && !(disabledHome.home.activation ? karabinerConfig)
       && !(disabledHome.home.activation ? keyboardInputSource)
       && !(disabled.launchd.daemons ? dotfiles-rustdesk)
       && !(disabledHome.sops.secrets ? rustdesk-password)
@@ -98,14 +98,15 @@ in
       let
         rules =
           c:
-          (builtins.head
-            (builtins.fromJSON c.home-manager.users.baleen.home.file.".config/karabiner/karabiner.json".text)
-            .profiles
-          ).complex_modifications.rules;
+          (builtins.head (builtins.fromJSON c.home-manager.users.baleen.modules.programs.karabiner.configJSON)
+            .profiles).complex_modifications.rules;
         launchesRaycast = c: lib.hasInfix "com.raycast.macos" (builtins.toJSON (rules c));
       in
       withoutRaycast.home-manager.users.baleen.modules.programs.karabiner.enable
       && lib.any (c: c.name == "karabiner-elements") withoutRaycast.homebrew.casks
+      # Karabiner rejects a read-only (Nix store symlink) karabiner.json
+      && withoutRaycast.home-manager.users.baleen.home.activation ? karabinerConfig
+      && !(withoutRaycast.home-manager.users.baleen.home.file ? ".config/karabiner/karabiner.json")
       && !launchesRaycast withoutRaycast
       && launchesRaycast self.darwinConfigurations.macbook-pro.config
     ) "removing Raycast must remove its Cmd+Space mapping while preserving Karabiner")
