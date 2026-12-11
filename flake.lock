@@ -260,16 +260,16 @@
         ]
       },
       "locked": {
-        "lastModified": 1796872366,
-        "narHash": "sha256-p1F+kSqrg63AbKjM6eOp9fsGC3rd5KjU2VRTn5vhOC4=",
+        "lastModified": 1796890029,
+        "narHash": "sha256-JCP1xuSdGbb7JApi7ch8+Kpyfg648BUMzkypy1GcscI=",
         "owner": "baleen37",
         "repo": "herdr-sim",
-        "rev": "82e467685ff08a0627009a1f2c09688a1fdcfa4d",
+        "rev": "2908e13da2ae3e77164d8055382059da5c550d54",
         "type": "github"
       },
       "original": {
         "owner": "baleen37",
-        "ref": "v0.49.0",
+        "ref": "v0.51.0",
         "repo": "herdr-sim",
         "type": "github"
       }
