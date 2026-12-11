@@ -71,7 +71,7 @@
     };
 
     herdr-sim = {
-      url = "github:baleen37/herdr-sim/v0.49.0";
+      url = "github:baleen37/herdr-sim/v0.51.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
