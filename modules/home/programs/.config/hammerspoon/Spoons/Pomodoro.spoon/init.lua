@@ -164,27 +164,44 @@ local OVERLAY_COLORS = {
   work = {red = 1, green = 0.42, blue = 0.35, alpha = 1},
   break_ = {red = 0.35, green = 0.85, blue = 0.55, alpha = 1},
 }
+local OVERLAY_WIDTH = 132
+local OVERLAY_HEIGHT = 44
+local OVERLAY_PADDING = 20
+local OVERLAY_BAR_INSET = 10
+
+-- The pill and modals live only on the primary display (the one with the menu bar).
+-- Screen frames are absolute, so always offset by frame.x/y.
+local function homeFrame()
+  return hs.screen.primaryScreen():frame()
+end
+
+local function clampToScreen(x, y, screenFrame)
+  return
+    math.max(screenFrame.x, math.min(x, screenFrame.x + screenFrame.w - OVERLAY_WIDTH)),
+    math.max(screenFrame.y, math.min(y, screenFrame.y + screenFrame.h - OVERLAY_HEIGHT))
+end
+
+-- Saved position if it is on the primary display, else its bottom-right corner.
+local function overlayOrigin()
+  local frame = homeFrame()
+  local saved = hs.settings.get("pomodoro.overlay.position")
+  if saved then
+    local center = hs.geometry.point(saved.x + OVERLAY_WIDTH / 2, saved.y + OVERLAY_HEIGHT / 2)
+    if center:inside(frame) then
+      return clampToScreen(saved.x, saved.y, frame)
+    end
+  end
+  return
+    frame.x + frame.w - OVERLAY_WIDTH - OVERLAY_PADDING,
+    frame.y + frame.h - OVERLAY_HEIGHT - OVERLAY_PADDING
+end
 
 function OverlayManager.create()
   OverlayManager.cleanup()
 
-  local screen = hs.screen.mainScreen()
-  local frame = screen:frame()
-
-  local canvasWidth = 132
-  local canvasHeight = 44
-  local padding = 20
-
-  -- Load saved position or use default
-  local savedPos = hs.settings.get("pomodoro.overlay.position")
-  local canvasX, canvasY
-  if savedPos then
-    canvasX = savedPos.x
-    canvasY = savedPos.y
-  else
-    canvasX = frame.w - canvasWidth - padding
-    canvasY = frame.h - canvasHeight - padding
-  end
+  local canvasWidth = OVERLAY_WIDTH
+  local canvasHeight = OVERLAY_HEIGHT
+  local canvasX, canvasY = overlayOrigin()
 
   local canvas = hs.canvas.new({
     x = canvasX,
@@ -202,22 +219,39 @@ function OverlayManager.create()
     frame = {x = 0, y = 0, w = canvasWidth, h = canvasHeight}
   }
 
-  -- Monospaced digits so the text does not jitter every second
+  -- Phase icon (🍅 work / ☕ break)
   canvas[2] = {
+    type = "text",
+    text = "🍅",
+    textSize = 18,
+    textAlignment = "center",
+    frame = {x = 8, y = 8, w = 26, h = 26}
+  }
+
+  -- Monospaced digits so the text does not jitter every second
+  canvas[3] = {
     type = "text",
     text = "",
     textFont = "Menlo-Bold",
-    textSize = 26,
+    textSize = 24,
     textColor = OVERLAY_COLORS.work,
     textAlignment = "center",
-    frame = {x = 0, y = 4, w = canvasWidth, h = canvasHeight - 8}
+    frame = {x = 34, y = 6, w = canvasWidth - 42, h = canvasHeight - 12}
   }
 
-  -- Progress bar along the bottom edge
-  canvas[3] = {
+  -- Progress track, then the filled part on top
+  local barWidth = canvasWidth - OVERLAY_BAR_INSET * 2
+  canvas[4] = {
+    type = "rectangle",
+    fillColor = {white = 1, alpha = 0.15},
+    roundedRectRadii = {xRadius = 1.5, yRadius = 1.5},
+    frame = {x = OVERLAY_BAR_INSET, y = canvasHeight - 7, w = barWidth, h = 3}
+  }
+  canvas[5] = {
     type = "rectangle",
     fillColor = OVERLAY_COLORS.work,
-    frame = {x = 10, y = canvasHeight - 5, w = 0, h = 3}
+    roundedRectRadii = {xRadius = 1.5, yRadius = 1.5},
+    frame = {x = OVERLAY_BAR_INSET, y = canvasHeight - 7, w = 0, h = 3}
   }
 
   canvas:alpha(OVERLAY_IDLE_ALPHA)
@@ -263,13 +297,13 @@ function OverlayManager.update()
     local color = State.isBreak and OVERLAY_COLORS.break_ or OVERLAY_COLORS.work
     local total = State.isBreak and obj.config.breakDuration or obj.config.workDuration
     local progress = math.max(0, math.min(1, 1 - State.timeLeft / total))
-    local canvasFrame = UI.overlayCanvas:frame()
-
-    UI.overlayCanvas[2].text = formatTime(State.timeLeft)
-    UI.overlayCanvas[2].textColor = color
-    UI.overlayCanvas[3].fillColor = color
-    UI.overlayCanvas[3].frame = {
-      x = 10, y = canvasFrame.h - 5, w = (canvasFrame.w - 20) * progress, h = 3
+    UI.overlayCanvas[2].text = State.isBreak and "☕" or "🍅"
+    UI.overlayCanvas[3].text = formatTime(State.timeLeft)
+    UI.overlayCanvas[3].textColor = color
+    UI.overlayCanvas[5].fillColor = color
+    UI.overlayCanvas[5].frame = {
+      x = OVERLAY_BAR_INSET, y = OVERLAY_HEIGHT - 7,
+      w = (OVERLAY_WIDTH - OVERLAY_BAR_INSET * 2) * progress, h = 3
     }
     UI.overlayCanvas:show()
   else
@@ -288,26 +322,13 @@ function OverlayManager.startDragTimer()
     local deltaX = currentPos.x - State.dragStartPos.x
     local deltaY = currentPos.y - State.dragStartPos.y
 
-    local screen = hs.screen.mainScreen()
-    local screenFrame = screen:frame()
-    local canvasFrame = UI.overlayCanvas:frame()
-
-    -- Calculate new position with boundary constraints
-    local newX = math.max(0, math.min(
+    local newX, newY = clampToScreen(
       State.dragStartFrame.x + deltaX,
-      screenFrame.w - canvasFrame.w
-    ))
-    local newY = math.max(0, math.min(
       State.dragStartFrame.y + deltaY,
-      screenFrame.h - canvasFrame.h
-    ))
+      homeFrame()
+    )
 
-    UI.overlayCanvas:frame({
-      x = newX,
-      y = newY,
-      w = canvasFrame.w,
-      h = canvasFrame.h
-    })
+    UI.overlayCanvas:topLeft({x = newX, y = newY})
   end)
 
   UI.dragTimer:start()
@@ -354,13 +375,12 @@ end
 local ModalManager = {}
 
 function ModalManager.create(message, emoji)
-  local screen = hs.screen.mainScreen()
-  local frame = screen:frame()
+  local frame = homeFrame()
 
   local width = 400
   local height = 200
-  local centerX = (frame.w - width) / 2
-  local centerY = (frame.h - height) / 2
+  local centerX = frame.x + (frame.w - width) / 2
+  local centerY = frame.y + (frame.h - height) / 2
 
   local canvas = hs.canvas.new({
     x = centerX,
@@ -474,6 +494,9 @@ end
 -- UI MANAGEMENT
 -- ============================================================================
 
+-- Declared here because buildMenuTable below refers to it; filled in under TIMER MANAGEMENT.
+local TimerManager = {}
+
 local function updateMenubarDisplay()
   if not UI.menubarItem then return end
 
@@ -508,7 +531,7 @@ local function buildMenuTable()
     })
   end
 
-  table.insert(menu, hs.menuitem.separator)
+  table.insert(menu, {title = "-"})
 
   table.insert(menu, {
     title = string.format("Today: %d sessions", State.sessionsCompleted),
@@ -527,7 +550,7 @@ local function buildMenuTable()
     end
   })
 
-  table.insert(menu, hs.menuitem.separator)
+  table.insert(menu, {title = "-"})
 
   table.insert(menu, {
     title = "Quit",
@@ -542,8 +565,6 @@ end
 -- ============================================================================
 -- TIMER MANAGEMENT
 -- ============================================================================
-
-local TimerManager = {}
 
 function TimerManager.cleanup()
   if UI.countdownTimer then
@@ -599,12 +620,12 @@ function TimerManager.runWork(timeLeft, sessionStartTime)
   State.timerRunning = true
   State.sessionStartTime = sessionStartTime
 
-  updateMenubarDisplay()
-
-  -- Create overlay if not exists
+  -- Create overlay before the first redraw so the pill shows immediately
   if not UI.overlayCanvas then
     OverlayManager.create()
   end
+
+  updateMenubarDisplay()
 
   UI.countdownTimer = hs.timer.new(1, TimerManager.createCallback(TimerManager.startBreakSession))
   UI.countdownTimer:start()
@@ -616,6 +637,11 @@ function TimerManager.runBreak(timeLeft)
   State.isBreak = true
   State.timeLeft = timeLeft
   State.timerRunning = true
+
+  -- Focus can be picked up mid-break (e.g. after a reload), so the pill may not exist yet
+  if not UI.overlayCanvas then
+    OverlayManager.create()
+  end
 
   updateMenubarDisplay()
 
