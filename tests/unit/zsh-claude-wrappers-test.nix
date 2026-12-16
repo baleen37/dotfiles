@@ -70,26 +70,28 @@ let
 
         cc -m opus
         printf '%s\n' \
-          --dangerously-skip-permissions \
+          --permission-mode \
+          auto \
           -m \
           opus > expected-claude.args
         diff -u expected-claude.args "$CLAUDE_ARGS"
 
         cc
         printf '%s\n' \
-          --dangerously-skip-permissions > expected-claude.args
+          --permission-mode \
+          auto > expected-claude.args
         diff -u expected-claude.args "$CLAUDE_ARGS"
 
         co -m gpt-5.6-sol
         printf '%s\n' \
-          --dangerously-bypass-approvals-and-sandbox \
+          --approve-for-me \
           -m \
           gpt-5.6-sol > expected-codex.args
         diff -u expected-codex.args "$CODEX_ARGS"
 
         co
         printf '%s\n' \
-          --dangerously-bypass-approvals-and-sandbox > expected-codex.args
+          --approve-for-me > expected-codex.args
         diff -u expected-codex.args "$CODEX_ARGS"
 
         for name in \

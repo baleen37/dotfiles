@@ -9,6 +9,6 @@
     ${lib.optionalString isDarwin ''
       _claude_unlock_login_keychain || return
     ''}
-    ENABLE_TOOL_SEARCH=true command claude --dangerously-skip-permissions "$@"
+    ENABLE_TOOL_SEARCH=true command claude --permission-mode auto "$@"
   }
 ''

@@ -86,7 +86,7 @@ in
     (helpers.assertTest "function-cc-exists" (initContentHas "cc()") "cc() function should exist")
     (helpers.assertTest "alias-co-exists" (hasAlias "co") "alias 'co' should exist")
     (helpers.assertTest "alias-co-value"
-      (aliasValueMatches "co" "codex --dangerously-bypass-approvals-and-sandbox")
+      (aliasValueMatches "co" "codex --approve-for-me")
       "alias 'co' should point to codex with permission bypass"
     )
 

@@ -6,7 +6,7 @@
 #   - 1Password SSH agent: Cross-platform socket auto-detection and connection
 #   - PATH management: npm, pnpm, local bin directories auto-add
 #   - Claude CLI integration:
-#       - cc: Claude Code quick execution (skip permission checks)
+#       - cc: Claude Code quick execution (auto permission mode)
 #       - wt: Git worktree creation/switch
 #   - SSH wrapper: Auto-reconnection support via autossh
 #   - dotfiles auto-update: Background updates on shell startup
@@ -161,7 +161,7 @@ in
         # Claude CLI shortcut is defined in initContent (cc)
 
         # Codex CLI shortcut
-        co = "codex --dangerously-bypass-approvals-and-sandbox";
+        co = "codex --approve-for-me";
 
         # OpenCode CLI shortcut
         oc = "opencode";
