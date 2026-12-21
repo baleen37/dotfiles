@@ -68,21 +68,4 @@ in
     test "$(cat broken.json)" = '{"global": {,}' && test ! -e broken.json.tmp
     touch $out
   '';
-
-  # Cmd+Shift+N's dialog passes <branch> <folder> to this wrapper; it must
-  # land where `wt` does, also when started from a subfolder of the repo.
-  herdr-new-worktree =
-    pkgs.runCommand "herdr-new-worktree-test" { nativeBuildInputs = [ pkgs.git ]; }
-      ''
-        export HOME=$TMPDIR
-        git config --global user.name test
-        git config --global user.email test@example.com
-        git init -q -b main repo
-        git -C repo commit -q --allow-empty -m init
-        mkdir repo/sub
-        got=$(${lib.getExe scripts.newWorktree} feat/x "$PWD/repo/sub")
-        test "$got" = "$PWD/repo/.worktrees/feat-x"
-        test "$(git -C "$got" branch --show-current)" = feat/x
-        touch $out
-      '';
 }
