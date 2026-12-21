@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # WorktreeCreate hook: create the worktree where `wt switch -c` would put it.
 #
-# Mirrors wt's path rule:
-#   <repo_root>/.worktrees/<branch with / replaced by ->
+# Mirrors wt's path rule (branch with / replaced by -):
+#   $WT_WORKTREES_DIR/<repo>/<branch> when WT_WORKTREES_DIR is set (the Herdr
+#   app's New worktree layout), else <repo_root>/.worktrees/<branch>
 # It does not call `wt switch -c`, which fetches origin, pulls the base branch
 # and refuses a dirty base worktree. tests/unit/wt-hook-consistency-test.nix
 # runs both and requires the same placement.
@@ -29,9 +30,18 @@ fi
 # nest a new one underneath it.
 REPO_ROOT=$(git -C "$CWD" worktree list --porcelain | sed -n 's/^worktree //p' | head -1)
 
-DIR="$REPO_ROOT/.worktrees/${NAME//\//-}"
+if [[ -n ${WT_WORKTREES_DIR:-} ]]; then
+  if [[ $WT_WORKTREES_DIR != /* ]]; then
+    echo "setup-worktree: WT_WORKTREES_DIR must be an absolute path: $WT_WORKTREES_DIR" >&2
+    exit 1
+  fi
+  PARENT="$WT_WORKTREES_DIR/$(basename "$REPO_ROOT")"
+else
+  PARENT="$REPO_ROOT/.worktrees"
+fi
+DIR="$PARENT/${NAME//\//-}"
 
-mkdir -p "$REPO_ROOT/.worktrees"
+mkdir -p "$PARENT"
 
 if git -C "$CWD" rev-parse --verify main > /dev/null 2>&1; then
   BASE="main"

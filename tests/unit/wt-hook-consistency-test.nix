@@ -62,6 +62,14 @@ in
         wt_path=$(cd "$repo" && ${worktreePackage}/bin/wt switch -c feat/wt)
         [ "$wt_path" = "$repo/.worktrees/feat-wt" ] || fail "wt path: $wt_path"
 
+        # With WT_WORKTREES_DIR both use <dir>/<repo>/<branch>, Herdr's layout.
+        export WT_WORKTREES_DIR="$TMPDIR/herdr-worktrees"
+        got=$(hook feat/dir "$repo")
+        [ "$got" = "$WT_WORKTREES_DIR/repo/feat-dir" ] || fail "hook dir path: $got"
+        wt_path=$(cd "$repo" && ${worktreePackage}/bin/wt switch -c feat/wt-dir)
+        [ "$wt_path" = "$WT_WORKTREES_DIR/repo/feat-wt-dir" ] || fail "wt dir path: $wt_path"
+        unset WT_WORKTREES_DIR
+
         # master-only repositories still work.
         git init -q "$TMPDIR/legacy"
         git -C "$TMPDIR/legacy" checkout -q -b master
