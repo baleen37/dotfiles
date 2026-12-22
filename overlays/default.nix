@@ -4,9 +4,6 @@
   additions = final: _prev: import ../pkgs final;
 
   modifications = _final: prev: {
-    # Claude Code - latest from flake input
-    claude-code = inputs.claude-code.packages.${prev.stdenv.hostPlatform.system}.default;
-
     # 8.12.40 cannot read the schema written by 8.12.48 on existing Macs.
     _1password-gui =
       if prev.stdenv.hostPlatform.isDarwin then
