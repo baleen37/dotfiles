@@ -37,6 +37,18 @@ in
     helpers.assertTest "herdr-sim-on-path" (builtins.elem herdrSimPackage config.home.packages)
       "herdr-sim should be installed for the Herdr app's mods";
 
+  # A herdr-sim bump that moves or drops the mod would leave the app without
+  # Session Rails. Herdr also refuses imports that resolve outside the mod's
+  # folder, so its files must not be links of their own.
+  herdr-sim-rails-mod = pkgs.runCommand "herdr-sim-rails-mod-test" { } ''
+    ${lib.optionalString pkgs.stdenv.hostPlatform.isDarwin ''
+      mod=${config.home-files}/.config/herdr-app/mods/sim-rails
+      test -s "$mod/main.js" && test -s "$mod/mod.json"
+      test "$(realpath "$mod/main.js")" = "$(realpath "$mod")/main.js"
+    ''}
+    touch $out
+  '';
+
   # Only the desktop app is used, so the terminal UI and its config stay out.
   herdr-tui-not-installed = helpers.assertTest "herdr-tui-not-installed" (
     !(builtins.elem pkgs.herdr config.home.packages) && !(config.xdg.configFile ? "herdr/config.toml")

@@ -40,6 +40,10 @@ in
         xdg.configFile = {
           "herdr-app/mods/new-worktree/mod.json".source = ./new-worktree/mod.json;
           "herdr-app/mods/new-worktree/main.js".source = ./new-worktree/main.js;
+          # Session Rails, from the same pinned source as the CLI it runs, so
+          # it needs no herdr-sim checkout. The folder is linked whole: Herdr
+          # refuses main.js's `./links.js` import if each file is its own link.
+          "herdr-app/mods/sim-rails".source = "${inputs.herdr-sim}/herdr-app/mods/sim-rails";
         };
         home.activation.herdrKeys = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
           run ${lib.getExe scripts.mergeKey} "${config.xdg.configHome}/herdr-app/keys.json" cmd-shift-n mod.open:new-worktree
