@@ -356,8 +356,8 @@ this repository.
 
 Only the Herdr desktop app is used. `modules/home/programs/herdr.nix` installs the
 [herdr-sim](https://github.com/baleen37/herdr-sim) build pinned in `flake.lock`
-on PATH, where the app's herdr-sim mods (Changes panel, PR icons) run it, and
-gates the `herdr-app` cask on macOS.
+on PATH, links its Session Rails mod (`sim-rails`) into the app from the same
+pinned source, and gates the `herdr-app` cask on macOS.
 
 ## Documentation
 
