@@ -162,6 +162,27 @@ let
       expectNoContext = true;
       description = "Zero tokens - no context";
     };
+
+    # Both rate limits - rounded to integers
+    both-rate-limits = {
+      input = builtins.toJSON {
+        rate_limits = {
+          five_hour.used_percentage = 23.4;
+          seven_day.used_percentage = 40.6;
+        };
+      };
+      expectedCtx = "5h:23% 7d:41%";
+      description = "Both rate limits";
+    };
+
+    # One rate limit - the other stays hidden
+    one-rate-limit = {
+      input = builtins.toJSON {
+        rate_limits.seven_day.used_percentage = 41;
+      };
+      expectedCtx = "7d:41%";
+      description = "Seven day limit only";
+    };
   };
 
   # Create individual test
