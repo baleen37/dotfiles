@@ -29,9 +29,10 @@
 readonly BLUE=$'\033[94m'   # Bright blue for model/main info
 readonly GREEN=$'\033[92m'  # Bright green for clean git status
 readonly YELLOW=$'\033[93m' # Bright yellow for modified git status
-readonly RED=$'\033[91m'    # Bright red for conflicts/errors
-readonly PURPLE=$'\033[95m' # Bright purple for directory
 readonly CYAN=$'\033[96m'   # Bright cyan for python venv
+readonly P10K_USER=$'\033[1;33m' # p10k context: bold yellow
+readonly P10K_DIR=$'\033[36m'    # p10k dir: cyan
+readonly P10K_VCS=$'\033[35m'    # p10k vcs: magenta
 readonly GRAY=$'\033[37m'   # Gray for separators
 readonly RESET=$'\033[0m'   # Reset colors
 readonly BOLD=$'\033[1m'    # Bold text
@@ -48,14 +49,14 @@ fi
 # Read JSON input from stdin
 input=$(cat)
 
-# Login indicator: show email local part (before @) in green
+# Login indicator: show email local part (before @)
 login_indicator=""
 whoami_json=$(timeout 0.5 claude auth status 2> /dev/null || echo "")
 if [[ -n $whoami_json ]]; then
   email=$(echo "$whoami_json" | jq -r '.email // empty')
   if [[ -n $email ]]; then
     email_local="${email%%@*}"
-    login_indicator="${GREEN}${email_local}${RESET} ${GRAY}│${RESET} "
+    login_indicator="${P10K_USER}${email_local}${RESET} ${GRAY}│${RESET} "
   fi
 fi
 
@@ -91,11 +92,25 @@ if [[ -n $context_length && $context_length -gt 0 ]]; then
   fi
 fi
 
+# Rate limits: each window is shown only when present
+limits=$(echo "$input" | jq -r '[
+    (.rate_limits.five_hour.used_percentage | numbers | "5h:\(round)%"),
+    (.rate_limits.seven_day.used_percentage | numbers | "7d:\(round)%")
+] | join(" ")' 2> /dev/null)
+limit_segment=""
+if [[ -n $limits ]]; then
+  limit_segment=" ${GRAY}│${RESET} ${limits}"
+fi
+
 # Get current directory relative to home directory
 if [[ $current_dir == "$HOME"* ]]; then
   dir_display="~${current_dir:${#HOME}}"
 else
   dir_display="$current_dir"
+fi
+# Long path: keep the last three directories
+if [[ $dir_display =~ ^.+/.+/([^/]+/[^/]+/[^/]+)$ ]]; then
+  dir_display="…/${BASH_REMATCH[1]}"
 fi
 
 # Git info
@@ -118,25 +133,6 @@ if [[ -n $git_dir ]]; then
     elif [[ ! $worktree_name =~ ^TOK ]] && [[ $branch != "$worktree_name" ]]; then
       worktree_info=" ${CYAN}🌳${RESET}"
     fi
-  fi
-
-  # Git status
-  git_status=$(git --no-optional-locks -C "$current_dir" status --porcelain 2> /dev/null)
-
-  if [[ -n $git_status ]]; then
-    read -r untracked modified staged conflicts <<< "$(echo "$git_status" | awk '
-            BEGIN {u=0; m=0; s=0; c=0}
-            /^\?\?/ {u++}
-            /^.M|^ M/ {m++}
-            /^[ADMR]/ {s++}
-            /^UU|^AA|^DD/ {c++}
-            END {print u, m, s, c}
-        ')"
-  else
-    untracked=0
-    modified=0
-    staged=0
-    conflicts=0
   fi
 
   # Ahead/behind
@@ -192,28 +188,14 @@ if [[ -n $git_dir ]]; then
     fi
   fi
 
-  # Git color
-  if [[ $conflicts -gt 0 ]]; then
-    git_color="${RED}"
-  elif [[ -n $git_status ]]; then
-    git_color="${YELLOW}"
-  else
-    git_color="${GREEN}"
-  fi
-
-  git_branch_info="${git_color}${branch_link}"$'\033[0m'"${worktree_info}${ahead_behind}${pr_info}"
+  git_branch_info="${P10K_VCS}${branch_link}"$'\033[0m'"${worktree_info}${ahead_behind}${pr_info}"
   git_info=" ${GRAY}│${RESET} ${git_branch_info}"
 fi
 
-# Build output string
+# One line: location, then session
+context_segment=""
 if [[ -n $ctx_display ]]; then
-  output_string="${login_indicator}${BOLD}${BLUE}${model_name}${RESET} ${GRAY}│${RESET} ${CYAN}${ctx_display}${RESET} ${GRAY}│${RESET} ${PURPLE}${dir_display}${RESET}"
-else
-  output_string="${login_indicator}${BOLD}${BLUE}${model_name}${RESET} ${GRAY}│${RESET} ${PURPLE}${dir_display}${RESET}"
+  context_segment=" ${GRAY}│${RESET} ${CYAN}${ctx_display}${RESET}"
 fi
 
-if [[ -n $git_info ]]; then
-  output_string="${output_string}${git_info}"
-fi
-
-printf '%s\n' "$output_string"
+printf '%s\n' "${P10K_DIR}${dir_display}${RESET}${git_info} ${GRAY}│${RESET} ${login_indicator}${BOLD}${BLUE}${model_name}${RESET}${context_segment}${limit_segment}"
