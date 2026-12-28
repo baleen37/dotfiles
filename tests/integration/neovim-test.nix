@@ -46,7 +46,7 @@ helpers.testSuite "neovim-markdown-preview" [
     "markdown-preview.nvim should be installed"
   )
 
-  (helpers.assertTest "markdown-preview-node-runtime" (builtins.elem pkgs.nodejs_22 extraPackages)
+  (helpers.assertTest "markdown-preview-node-runtime" (builtins.elem pkgs.nodejs_26 extraPackages)
     "Node.js should be available in the Neovim runtime for markdown-preview.nvim"
   )
 

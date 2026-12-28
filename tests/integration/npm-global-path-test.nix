@@ -19,7 +19,7 @@ let
   npmGlobalInConfig = lib.hasInfix "$HOME/.npm-global/bin" zshConfigFile;
 
   # Check if npm is available in the system
-  npmAvailable = builtins.tryEval (pkgs.nodejs_22.outPath or null);
+  npmAvailable = builtins.tryEval (pkgs.nodejs_26.outPath or null);
   npmExists = npmAvailable.success;
 
 in

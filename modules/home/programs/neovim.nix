@@ -16,7 +16,7 @@ in
       enable = true;
       withRuby = true;
       withPython3 = true;
-      extraPackages = [ pkgs.nodejs_22 ];
+      extraPackages = [ pkgs.nodejs_26 ];
 
       plugins = [
         pkgs.vimPlugins.vim-airline
