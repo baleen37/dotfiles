@@ -14,7 +14,7 @@ in
     home.packages =
       with pkgs;
       [
-        nodejs_22
+        nodejs_26
         bun
         go
         python3
