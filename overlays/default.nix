@@ -8,10 +8,10 @@
     _1password-gui =
       if prev.stdenv.hostPlatform.isDarwin then
         prev._1password-gui.overrideAttrs {
-          version = "8.12.48";
+          version = "8.12.50";
           src = prev.fetchurl {
-            url = "https://downloads.1password.com/mac/1Password-8.12.48-aarch64.zip";
-            hash = "sha256-x8X1aaBIc9MrdB2C0BAWTu9eONDJLiC1ON3DLJbcStI=";
+            url = "https://downloads.1password.com/mac/1Password-8.12.50-aarch64.zip";
+            hash = "sha256-cYrQBLyQR+Xwmz4+8BM/+w7QGV8lBAA/YyTJuAogVfM=";
           };
         }
       else
